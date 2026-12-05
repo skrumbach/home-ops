@@ -24,7 +24,7 @@
 | **Seed once, then the app owns the file** | Init container `seed` copies a login from Secret `cliproxyapi-seed` only if that file is missing. The app rewrites refreshed tokens, so a later seed must not overwrite them. |
 | **`strategy: Recreate`** | One replica on an RWO claim: a rolling update would deadlock on Multi-Attach. |
 | **No SecurityPolicy on the route** | API clients send bearer keys, and the management UI has its own secret key. |
-| **Two API keys** | `CLIPROXYAPI_API_KEY` is LiteLLM's bearer key. `CLIPROXYAPI_DIRECT_KEY` is for laptop clients. |
+| **Three API keys** | `CLIPROXYAPI_API_KEY` is LiteLLM's bearer key. `CLIPROXYAPI_DIRECT_KEY` is for laptop clients. `CLIPROXYAPI_FACTORY_KEY` is for the software factory. The management UI cannot save keys (the config is a read-only Secret), so add one here and in 1Password. |
 | **Config rendered into a Secret** | `config.yaml` carries the keys, so ExternalSecret `cliproxyapi-config` templates it and the pod mounts it read-only. |
 
 ## How it works
