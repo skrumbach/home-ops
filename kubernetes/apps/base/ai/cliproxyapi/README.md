@@ -25,7 +25,7 @@
 | **`strategy: Recreate`** | One replica on an RWO claim: a rolling update would deadlock on Multi-Attach. |
 | **No SecurityPolicy on the route** | API clients send bearer keys, and the management UI has its own secret key. |
 | **Three API keys** | `CLIPROXYAPI_API_KEY` is LiteLLM's bearer key. `CLIPROXYAPI_DIRECT_KEY` is for laptop clients. `CLIPROXYAPI_FACTORY_KEY` is for the software factory. The management UI cannot save keys (the config is a read-only Secret), so add one here and in 1Password. |
-| **Config rendered into a Secret** | `config.yaml` carries the keys, so ExternalSecret `cliproxyapi-config` templates it and the pod mounts it read-only. |
+| **Config seeded once, then the app owns it** | The management API saves new `api-keys` into `/data/config.yaml`, so it must be writable. ExternalSecret `cliproxyapi-config` renders a first-start copy and init container `seed` copies it only if the file is missing; after that, keys live on the PVC (kopiur backs them up) and editing `api-keys` in Git changes nothing. The management key is env `MANAGEMENT_PASSWORD`, so it still rotates from 1Password. |
 
 ## How it works
 
@@ -39,7 +39,7 @@
 flowchart LR
   op[("1Password<br/>item cliproxyapi")] -->|ExternalSecret| cfg["Secret<br/>cliproxyapi-config"]
   op -->|ExternalSecret| seed["Secret<br/>cliproxyapi-seed"]
-  cfg -->|/config| pod{{"Deployment<br/>cliproxyapi :8317"}}
+  cfg -->|env + first-start seed| pod{{"Deployment<br/>cliproxyapi :8317"}}
   seed -->|init container seed| pvc["PVC<br/>cliproxyapi /data"]
   pvc --> pod
   pvc --> sp["kopiur SnapshotPolicy<br/>ceph and r2"]
@@ -58,8 +58,8 @@ flowchart LR
    component owns PVC `cliproxyapi`; the HelmRelease mounts it with `existingClaim`.
 2. Init container `seed` creates `/data/auths` and copies `claude.json` and `xai.json` from the seed Secret when they
    are missing, mode `600`.
-3. The app reads `/config/config.yaml` and serves on `8317`. `request-retry` is `2`. `WRITABLE_PATH` is `/tmp`,
-   because `/config` is read-only and the management panel assets download there.
+3. The app reads `/data/config.yaml` and serves on `8317`. `request-retry` is `2`. `WRITABLE_PATH` is `/tmp`,
+   where the management panel assets download.
 4. LiteLLM calls with `CLIPROXYAPI_API_KEY`. The app uses the stored login to call the provider.
 
 ## Settings that matter

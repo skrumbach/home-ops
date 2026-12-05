@@ -27,8 +27,9 @@ spec:
         # Single replica with an RWO auth PVC: Recreate avoids a Multi-Attach deadlock.
         strategy: Recreate
         initContainers:
-          # Copies each locally-created OAuth file onto the PVC only if that name is missing. After that
-          # the app owns the file (it rewrites refreshed tokens), so the seed never overwrites it.
+          # Copies each locally-created OAuth file, and config.yaml, onto the PVC only if that name is
+          # missing. After that the app owns the file (it rewrites refreshed tokens, and the management
+          # API saves new api-keys into config.yaml), so the seed never overwrites it.
           seed:
             image: &image
               repository: docker.io/eceasy/cli-proxy-api
@@ -37,6 +38,7 @@ spec:
             args:
               - |
                 mkdir -p /data/auths
+                [ -e /data/config.yaml ] || { cp /seed-config/config.yaml /data/config.yaml; chmod 600 /data/config.yaml; }
                 for f in /seed/*.json; do
                   dest=/data/auths/$(basename "$f")
                   [ -e "$dest" ] && continue
@@ -59,11 +61,18 @@ spec:
           app:
             image: *image
             command: ["/CLIProxyAPI/CLIProxyAPI"]
-            args: ["--config", "/config/config.yaml"]
+            args: ["--config", "/data/config.yaml"]
             env:
               TZ: America/New_York
-              # /config is a read-only Secret mount; the management panel assets download here.
+              # The management panel assets download here.
               WRITABLE_PATH: /tmp
+              # Management key from the Secret, not from config.yaml: it rotates with 1Password and the
+              # saved config never carries it.
+              MANAGEMENT_PASSWORD:
+                valueFrom:
+                  secretKeyRef:
+                    name: cliproxyapi-config
+                    key: MANAGEMENT_PASSWORD
             probes:
               liveness: &probes
                 enabled: true
@@ -113,8 +122,8 @@ spec:
         name: cliproxyapi-config
         advancedMounts:
           cliproxyapi:
-            app:
-              - path: /config
+            seed:
+              - path: /seed-config
                 readOnly: true
       seed:
         type: secret
