@@ -22,8 +22,9 @@ MISE_LIST_ALL_VERSIONS = "false"
 [tools]
 "python" = "3.15.2"
 "pipx:pre-commit" = "4.7.0"
-# Not in the mise or aqua registries, so installed via the ubi backend from GitHub releases.
-"ubi:home-operations/flate" = "0.7.3"
+# Not in the mise or aqua registries, so installed via the github backend from GitHub releases
+# (mise removed the ubi backend).
+"github:home-operations/flate" = "0.7.3"
 "just" = "latest"
 "aqua:mitsuhiko/minijinja" = "latest"
 "vals" = "latest"
