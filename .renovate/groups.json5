@@ -83,7 +83,7 @@
       },
     },
     {
-      // Three deps, one tool: .mise.toml (mise, depName ubi:home-operations/flate), FLATE_VERSION (annotated regex) and the
+      // Three deps, one tool: .mise.toml (mise, depName github:home-operations/flate), FLATE_VERSION (annotated regex) and the
       // flate/action uses: lines (github-actions); all report packageName home-operations/flate. Split, CI ran an older flate than
       // developers. A group automerges only when every member does, so the FLATE_VERSION pin sets the policy: patches automerge,
       // 0.x minors and majors wait for review. The age applies the mise and action pins' 3 days to FLATE_VERSION too.
