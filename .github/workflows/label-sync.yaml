@@ -7,6 +7,9 @@ on:
   push:
     branches: ["main"]
     paths: [".github/labels.yaml"]
+  # A change to the labels or to this workflow shows what it would do, and changes nothing.
+  pull_request:
+    paths: [".github/labels.yaml", ".github/workflows/label-sync.yaml"]
   schedule:
     - cron: "0 0 * * *" # Every day at midnight
 
@@ -26,14 +29,16 @@ jobs:
       contents: read
       issues: write
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          sparse-checkout: .github/labels.yaml
-
+      # Reads labels.yaml through the API at the workflow's SHA: no checkout. Labels that are not
+      # in the file are deleted, except the ones excluded below.
       - name: Sync Labels
-        uses: EndBug/label-sync@52074158190acb45f3077f9099fea818aa43f97a # v2.3.3
+        uses: crazy-max/ghaction-github-labeler@092cfbf23c7572d3b5d55be3d667ede3df412e52 # v7.0.0
         with:
-          config-file: .github/labels.yaml
-          delete-other-labels: true
+          files: .github/labels.yaml
+          dry-run: ${{ github.event_name == 'pull_request' }}
+          # The IAL factory labels the PRs it opens and reviews (ial, ial:needs-human,
+          # ial:<workflow>, ...) and creates new ones as it grows. They are its own to manage:
+          # deleting one strips it from every open PR, and the factory then loses track of them.
+          exclude: |
+            ial
+            ial:*
