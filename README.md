@@ -54,6 +54,7 @@ This is a live cluster, not an upstream template. There is no Makejinja render s
 mise trust
 mise install
 task setup-dev-env          # pre-commit hooks
+mise exec -- pre-commit run --all-files  # local gate command
 ```
 
 1Password auth for Talos render and bootstrap is `OP_SERVICE_ACCOUNT_TOKEN` in gitignored `.secrets.env` (see `.secrets.env.example`) or an interactive `op signin`. The token must be scoped to the `Home-Lab` vault. `kubeconfig` and `talos/talosconfig` are also gitignored.
