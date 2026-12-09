@@ -24,7 +24,7 @@
 
 | Choice | Why |
 |---|---|
-| **Two Gateways, one hostname on one of them** | A hostname attaches to one Gateway only: the internal DNS provider stores one CNAME target per name (comment in `security/pocket-id`'s route). Public exposure is one `parentRef`, and a reviewed diff. |
+| **Two Gateways, one hostname on one of them** | A hostname attaches to one Gateway only: the internal DNS provider stores one CNAME target per name (comment in `security/pocket-id`'s route). Public exposure is one `parentRef`, and a reviewed diff. Only `envoy-external` is public, and every route on it is on the allow-list in `scripts/ci/external-routes-test.py`, so exposure to the internet is a reviewed diff. |
 | **A public allow-list in CI** | `scripts/ci/external-routes-test.py` fails when any route on `envoy-external` has a host or path outside its `ALLOWED` table: `flux-webhook.sklab.dev` (`/hook/`), `kromgo.sklab.dev` (`/badges/`), `echo.sklab.dev`, `id.sklab.dev`, `n8n-webhook.sklab.dev` (`/webhook`, `/rest/oauth2-credential`). A route with no hostname may only redirect. |
 | **Proxies in `network`, one Deployment per Gateway** | `deploy.type: GatewayNamespace` puts each Gateway's Envoy pods next to the Gateway object. Network policies elsewhere select them with the label `gateway.envoyproxy.io/owning-gateway-name`. |
 | **OIDC at Envoy, not in the app** | An app with no login of its own gets sign-in from a `SecurityPolicy` on its route. Home Assistant has none on its main route and signs in itself (see its README). |
