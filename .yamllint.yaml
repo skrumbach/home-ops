@@ -9,6 +9,7 @@ rules:
   # Most manifests start with a `# yaml-language-server` comment, not `---`.
   document-start: disable
 
+# terraform/ is a nested clone of another repository; *.j2, *.gotmpl and **/templates/** are templates, not YAML.
 ignore: |
   terraform/
   *.j2
