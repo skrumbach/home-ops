@@ -11,7 +11,8 @@ import yaml
 
 APP = "kubernetes/apps/base/ai/litellm/app"
 ROOT = Path(__file__).resolve().parents[2] / APP
-FREE = ("not-needed", "sk-ant-oat", "os.environ/CLIPROXYAPI_API_KEY")  # local, client's own token, subscription
+# local, client's own token, subscription, and the in-cluster chat server's own key (ai/vllm, Strata; never a provider)
+FREE = ("not-needed", "sk-ant-oat", "os.environ/CLIPROXYAPI_API_KEY", "os.environ/STRATA_API_KEY")
 
 
 def docs(pattern, kind):

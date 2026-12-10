@@ -8,17 +8,24 @@ spec:
   endpoints:
     - port: http
       path: /metrics
+      # Strata serves /metrics in Prometheus text with the vllm:* names (serve/prometheus.py) and, with an
+      # API key set, wants it here. Untested against a live pod: check the target is UP after the swap.
+      authorization:
+        type: Bearer
+        credentials:
+          name: vllm-secret
+          key: STRATA_API_KEY
       interval: 30s
       scrapeTimeout: 10s
-      # llama-server series have no model label. The gpu-node dashboard groups t/s by
+      # Strata series have no model label. The gpu-node dashboard groups t/s by
       # these two, so a variant ships with its own label and history stays separable.
-      # model is ${CHAT_MODEL_ID} (ConfigMap chat-model); kv follows --cache-type-k/v
-      # in helmrelease.yaml. Nothing checks that; change them together.
+      # model is ${CHAT_MODEL_ID} (ConfigMap chat-model); kv is --kv in prep.sh (int8).
+      # Nothing checks that; change them together.
       relabelings:
         - targetLabel: model
           replacement: ${CHAT_MODEL_ID}
         - targetLabel: kv
-          replacement: f16
+          replacement: int8
   selector:
     matchLabels:
       app.kubernetes.io/name: vllm

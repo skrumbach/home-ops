@@ -2,7 +2,9 @@
 <!-- concept: From a LiteLLM request to a token on the GPU | route LiteLLM | scale-3d Slot | microchip GPU | text Token -->
 <p align="center"><img src="header.svg" width="100%" alt="vllm"></p>
 
-> The local chat model server on the shared Arc Pro B70: a llama.cpp SYCL server that LiteLLM reaches as `chat-local`.
+> The local chat model server on the shared Arc Pro B70: the [Strata](https://github.com/Niko1221/Strata) SYCL engine behind `vllm-app:8000`, which LiteLLM reaches as `chat-local`.
+>
+> **This branch swaps the engine from llama.cpp to Strata and the rest of this README still describes llama.cpp.** Read [strata.md](strata.md) first: why, what was measured, why vision is off, and what is untested. If the swap is not merged, this note does not exist.
 
 **Live facts:** <https://skrumbach.github.io/home-ops/apps/ai/vllm/> (workloads, routes, storage, backups, secrets and alerts, generated on every merge)
 

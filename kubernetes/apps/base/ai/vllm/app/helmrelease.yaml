@@ -6,20 +6,31 @@ metadata:
   name: vllm
 spec:
   interval: 1h
-  # The chat pod downloads its GGUF on first start (about 30 GiB with the projector, 8 minutes
-  # measured, then a 3 minute first load) and the startup probe allows 30. The default 5m Helm
-  # timeout rolled the Q3_K_M swap back mid-download, so this matches the probe.
-  timeout: 30m
+  # First boot is the `prep` init container: about 63 GB of downloads (10-25 minutes), the trunk view, the
+  # pack, then a 2 minute engine load. The default 5m Helm timeout rolled the Q3_K_M swap back mid-download.
+  timeout: 60m
   chartRef:
     kind: OCIRepository
     name: vllm
   maxHistory: 2
+  # The Deployment's default progressDeadlineSeconds is 600 and PR #2986's first rollout failed on it (see PR
+  # #2987). The pod is not Ready until the prep init container (10-30 min) and the 2 minute load are done, so
+  # this allows 60 minutes, the same as `timeout`. The chart has no value for this field.
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+              name: vllm
+            patch: |
+              - op: add
+                path: /spec/progressDeadlineSeconds
+                value: 3600
   values:
-    # Placement is the devic.es/b70 request, not hostname affinity. Only 10 of the 40 layers are
-    # full attention (2 KV heads of 256), so f16 KV at ctx 262144 is about 5 GiB by calculation.
     controllers:
-      # Chat stays llama.cpp SYCL. This GPTQ cannot finish vLLM warmup on one B70
-      # (intel/llm-scaler#382). The controller name stays vllm so the Service does not move.
+      # The engine is Strata (github.com/Niko1221/Strata), not llama.cpp. The controller name stays vllm so
+      # the Service vllm-app:8000 and the LiteLLM apiBase do not move. See strata.md for why and for what is
+      # lost (vision) and what is not yet measured.
       vllm:
         annotations:
           reloader.stakater.com/auto: "true"
@@ -29,9 +40,8 @@ spec:
           # Outranks the CI runners (1000000) so the 8-CPU request below is always schedulable on
           # talos-3 and a runner burst cannot preempt chat.
           priorityClassName: chat-gpu-high
-          # The llama.cpp server-intel image has no USER (runs as root) and the /models PVC and the
-          # GPU nodes are root-owned, so runAsNonRoot is not set. No fsGroup: it would re-own /models.
-          # Same root + RuntimeDefault + drop ALL shape as the tdarr GPU worker.
+          # The Strata image runs as root and the /models hostpath volume and the GPU nodes are root-owned, so
+          # runAsNonRoot is not set. No fsGroup: it would re-own /models.
           securityContext:
             seccompProfile:
               type: RuntimeDefault
@@ -40,129 +50,74 @@ spec:
             - key: home-operations.com/dedicated
               operator: Exists
               effect: PreferNoSchedule
-        containers:
-          app:
-            image:
-              repository: ghcr.io/ggml-org/llama.cpp
-              # b13119 (2026-12-09, from b12648): the first server-intel tag that loads qwen4exp (llama.cpp #33626,
-              # merged 2026-12-03). b12648 cannot. Benched on this card before the bump; the embedder gives the same
-              # vectors on it as on b12648 (cosine 1.000000, no NaN). Re-measure -ub on the next tag.
-              tag: server-intel-b13119@sha256:aaec42c2585107f0ccdc45413745c6c20a97d78fbf92f037380da4935f2e61a9
-            args:
-              - -hf
-              # edward-lcl's imatrix Q3_K_M of the abliterated Qwen4-35B-A3B. Q4_K_M does not fit: with the
-              # per-layer embedding table on the CPU (-ot below), mradermacher's imatrix Q4_K_M still takes
-              # 27.3 GiB for weights and the 262K f16 KV, and its 8.9 GiB compute buffer fails to allocate on
-              # a 31.9 GiB card that also holds the embedder. K-quants beat IQ-quants on SYCL decode.
-              # This build keeps the tensors that qwen4exp cannot lose (hc_*, ssm, attn q/k, shared expert)
-              # at Q5_K/Q6_K; its model card puts a stock Q3_K_M at perplexity 14.09 against 7.73.
-              # Benched 2026-12-09 on b13119 at 262K f16 KV, -ub 1024: decode 85.6 t/s on novel text, prefill
-              # 2416 t/s at 16K and 776 t/s over a 199,649-token prompt, 3.4 GiB of VRAM free after it, and
-              # 50/50 on the graded suite with 1.36x the completion tokens of the Qwen3.8 distill (21.3k
-              # against 15.6k) in 351 s against 474 s. The distill was empero-ai's Q3_K_M until 2026-12-09.
-              # Tried 2026-11-13 and rejected: llmfan46's heretic Qwen3.6 at Q3_K_M, 5x the completion tokens.
-              # The repo ships no vision projector, so --mmproj-url below takes mradermacher's, which the
-              # bench loaded and answered an image question with.
-              # The alias is the loaded model's real name, from ConfigMap chat-model
-              # (apps/main/ai/chat-model.yaml). Change both together on a swap.
-              - edward-lcl/Qwen4-35B-A3B-OBLITERATED-imatrix-GGUF:Q3_K_M
-              - --mmproj-url
-              - https://huggingface.co/mradermacher/Qwen4-35B-A3B-OBLITERATED-GGUF/resolve/main/Qwen4-35B-A3B-OBLITERATED.mmproj-f16.gguf
-              # per_layer_token_embd is 11.5 GB of every Qwen4 GGUF and a lookup table, so it stays in host
-              # memory (about 10.7 GiB of mapped pages in the pod). Loading a GGUF over 30 GB whole onto a
-              # B70 is reported to hang the card.
-              - -ot
-              - per_layer_token_embd=CPU
-              - --alias
-              - ${CHAT_MODEL_ID}
-              - --host
-              - "0.0.0.0"
-              - --port
-              - "8000"
-              - --ctx-size
-              # Model max. Do not pin --parallel or --kv-unified: an explicit pin collapses decode.
-              - "262144"
-              - -ngl
-              - "99"
-              - --jinja
-              - --metrics
-              - --flash-attn
-              - "on"
-              # f16, not q8_0: decode was +12-16% at 16K+ context on the Qwen3.8 distill (not re-measured on
-              # Qwen4). 3.4 GiB of VRAM stay free after a 200K prompt. The oneDNN pin below stays. The
-              # servicemonitor kv label must match.
-              - --cache-type-k
-              - f16
-              - --cache-type-v
-              - f16
-              - --cache-reuse
-              # No-op while mmproj is loaded. Dropping mmproj removes vision.
-              - "256"
-              - --cache-ram
-              # Absence restores the silent 8192 MiB default. A memory limit cannot stop that leak
-              # (kernel SIGKILL at page fault). 4096, not 0. Pairs with GLIBC_TUNABLES. --load-mode none is not this fix.
-              - "4096"
-              - --load-mode
-              - none
-              # -ub 1024 with -b 8192, not 4096. On Qwen4 the compute buffer follows -ub: at 4096 it is 8.9 GiB
-              # and the load fails for want of VRAM, at 2048 it loads with 1.75 GiB free, at 1024 with 3.9 GiB
-              # free. Prefill is 2416 t/s at 16K and 1544 t/s at 64K at 1024. The Qwen3.8 gain from 4096
-              # (+14% at 16K) does not apply: it would not load.
-              - -b
-              - "8192"
-              - -ub
-              - "1024"
-              # Drafts from n-grams already in the context, so there is no draft model and no VRAM cost.
-              # Neutral on novel text (64.4 vs 64.3 t/s), faster only when the output copies the prompt.
-              # draft-mtp was slower at short context and worse under concurrency. Do not swap it in
-              # without re-measuring it.
-              - --spec-type
-              - ngram-mod
-              # Unset, llama.cpp spawns one thread per hardware thread (20 on talos-3) and the
-              # spin-waiting extras thrash when tdarr holds cores. Matches the cpu request below.
-              - -t
-              - "8"
+        initContainers:
+          # Downloads, verifies and prepares the model, installs the pinned engine package and writes
+          # /models/strata/run.json. Stamp-guarded: a restart only rewrites run.json. No GPU needed.
+          prep:
+            image: &image
+              repository: ghcr.io/niko1221/strata
+              # 0.2.29-sycl ships engine 0.1.73, which has no Qwen4 shape; prep.sh installs the signed
+              # q4_lite 0.1.74 package from the v0.2.26 release into /models/strata/components.
+              tag: 0.2.29-sycl@sha256:b1a2da45cbc7c32737b088da8468ce983b29e829a65eb11be2e0a316e621be4a
+            command: ["/bin/bash", "/config/prep.sh"]
             env:
-              LLAMA_CACHE: /models/llama
-              ONEAPI_DEVICE_SELECTOR: level_zero:0
-              ZES_ENABLE_SYSMAN: "1"
-              UR_L0_ENABLE_RELAXED_ALLOCATION_LIMITS: "1"
-              SYCL_PI_LEVEL_ZERO_USE_IMMEDIATE_COMMANDLISTS: "1"
-              # Second half of --cache-ram. Pins mmap_threshold so glibc returns large chunks.
-              # Do not ship one without the other.
-              GLIBC_TUNABLES: glibc.malloc.mmap_threshold=131072
-              # Numeric only. "false" or "off" parse as the default and leave the leak on.
-              # Lift only when this tag bounds fattn-onednn.cpp.
-              GGML_SYCL_FA_ONEDNN: "0"
-            envFrom:
-              - secretRef:
-                  name: vllm-secret
-            # readOnlyRootFilesystem stays off: llama.cpp, the SYCL/Level Zero runtime and glibc
-            # write caches under /tmp and $HOME that are not on a volume.
-            securityContext:
+              CHAT_MODEL_ID: ${CHAT_MODEL_ID}
+              STRATA_CONTEXT: "262144"
+              HF_HUB_DISABLE_TELEMETRY: "1"
+            securityContext: &securityContext
               allowPrivilegeEscalation: false
               capabilities:
                 drop:
                   - ALL
             resources:
               requests:
-                # Equal to -t. The request is the CFS weight against tdarr on the same node.
-                cpu: "8"
-                # 24Gi = the old 12Gi (~1232 MiB baseline + 2.7x the 4096 MiB cache) plus the ~10.7 GiB
-                # per-layer embedding table that -ot keeps in host memory. Measured 2026-12-09 on this tag:
-                # working set 21.1 GiB (peak 21.8), of it 4.6 GiB anonymous and 10.7 GiB mapped file pages.
-                # Below the working set this pod is evicted first. The working set itself changed, so the
-                # request moves; do not raise it to silence VLLMMemoryRetainedAboveBound.
+                cpu: 500m
+                memory: 4Gi
+              limits:
                 memory: 24Gi
+        containers:
+          app:
+            image: *image
+            command:
+              - strata
+              - serve
+              - --profile
+              - /models/strata/run.json
+              # Strata refuses to listen beyond loopback without a key; STRATA_API_KEY below is that key.
+              - --host
+              - 0.0.0.0
+              - --port
+              - "8000"
+            env:
+              # `strata serve` never downloads an engine: it uses the one prep installed here.
+              STRATA_COMPONENTS_DIR: /models/strata/components
+              ONEAPI_DEVICE_SELECTOR: level_zero:0
+              ZES_ENABLE_SYSMAN: "1"
+              # Persistent kernel cache stays off, as in the trial (SYCL_CACHE_PERSISTENT=0).
+              SYCL_CACHE_PERSISTENT: "0"
+              UR_L0_ENABLE_RELAXED_ALLOCATION_LIMITS: "1"
+            envFrom:
+              - secretRef:
+                  name: vllm-secret
+            securityContext: *securityContext
+            resources:
+              requests:
+                # Equal to what the trial gave the engine's CPU expert path (experts that miss the VRAM cache
+                # run on AVX2: this CPU has no AVX512-VNNI). The request is the CFS weight against tdarr.
+                cpu: "8"
+                # NOT MEASURED in steady state. The trial pod's cgroup held 2.3 GiB anonymous and 51 GiB of
+                # page cache (downloads and prep included), with about 21 GB of experts read into RAM and
+                # part of them locked. 28Gi covers that; re-baseline from `container_memory_working_set_bytes`
+                # after the first day and move the VLLMMemory* alert floors with it.
+                memory: 28Gi
                 devic.es/b70: 1
               limits:
-                # A limit cannot stop the host leak. Leave it above the request so a prefill
-                # spike is not an OOMKill.
-                memory: 48Gi
+                memory: 56Gi
                 devic.es/b70: 1
             probes:
-              # First boot downloads ~30GB (Q3_K_M GGUF 29 GB + 0.9 GB mmproj, about 8 min measured) and
-              # loads for 3 more; allow 30 min
+              # /health is unauthenticated and the HTTP server starts only after the engine has loaded
+              # (serve/server.py raises EngineDied before it listens), so a 200 means loaded. The load is
+              # 2 minutes; the long budget covers a cold page cache.
               startup:
                 enabled: true
                 custom: true
@@ -170,9 +125,9 @@ spec:
                   httpGet:
                     path: /health
                     port: 8000
-                  periodSeconds: 30
+                  periodSeconds: 15
                   timeoutSeconds: 5
-                  failureThreshold: 60
+                  failureThreshold: 40
               readiness: &probe
                 enabled: true
                 custom: true
@@ -197,22 +152,35 @@ spec:
 
     persistence:
       models:
-        # Was suffix models on ceph-block (claim vllm-models). A claim's storageClass cannot change, so the
-        # claim is new and Helm prunes the old one: the cache is re-downloaded once, about 8 minutes.
         suffix: models-nvme
         type: persistentVolumeClaim
         accessMode: ReadWriteOnce
-        # talos-3's install NVMe, not Ceph: both of its data NVMes are OSDs, and three replicas of 30 GB
-        # files buy nothing for a cache that -hf re-downloads. WaitForFirstConsumer binds the claim to
-        # the node the B70 request lands on, which can only be talos-3. The weights are read once into
-        # VRAM and host memory, so this changes restart time, not tokens per second.
         storageClass: openebs-hostpath
-        # Model cache (LLAMA_CACHE): `-hf` re-downloads the GGUF at start, so this claim is re-downloadable and not backed up.
-        # The Q3_K_M is 29 GB plus a 0.9 GB projector, so 100Gi holds about three models. hostpath does not
-        # enforce the size, and the claim shares the install disk with container images (kubelet GC at 60%).
-        # A claim never shrinks: lowering this fails the Helm upgrade.
-        size: 100Gi
+        # talos-3's install NVMe (see the llama.cpp history in git). Strata needs about 63 GB here (GGUF 33,
+        # trunk view 24, MTP 4, engine 1). The llama.cpp cache in /models/llama (30 GB) is now unused: delete
+        # it by hand after the swap. hostpath does not enforce the size; the claim shares the install disk
+        # with container images (kubelet GC at 60%). A claim never shrinks: lowering this fails the upgrade.
+        size: 150Gi
+        advancedMounts:
+          vllm:
+            prep:
+              - path: /models
+            app:
+              - path: /models
+      config:
+        type: configMap
+        name: vllm-strata
+        defaultMode: 0555
+        advancedMounts:
+          vllm:
+            prep:
+              - path: /config
+                readOnly: true
+      shm:
+        type: emptyDir
+        medium: Memory
+        sizeLimit: 2Gi
         advancedMounts:
           vllm:
             app:
-              - path: /models
+              - path: /dev/shm

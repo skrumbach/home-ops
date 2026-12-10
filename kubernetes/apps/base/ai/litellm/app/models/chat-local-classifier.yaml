@@ -13,10 +13,14 @@ spec:
     # The loaded model's real name, from ConfigMap chat-model. Never type it here.
     model: openai/${CHAT_MODEL_ID}
     apiBase: http://vllm-app.ai.svc.cluster.local:8000/v1
-    apiKey: "not-needed"
+    apiKey: os.environ/STRATA_API_KEY
     additional:
       num_retries: 0
       extra_body:
+        # Strata takes the thinking switch as reasoning_effort (tested 2026-12-10: "off" answers a
+        # classifier prompt in 3 tokens with no reasoning, "high" thinks). chat_template_kwargs stays
+        # for llama.cpp; Strata was not tested with it, so do not rely on it.
+        reasoning_effort: "off"
         chat_template_kwargs:
           enable_thinking: false
   # Hub metadata only; keep identical on all four aliases.
@@ -24,6 +28,6 @@ spec:
     mode: chat
     maxInputTokens: 262144
     supportsFunctionCalling: true
-    supportsVision: true
+    supportsVision: false
     extra:
       supports_reasoning: false

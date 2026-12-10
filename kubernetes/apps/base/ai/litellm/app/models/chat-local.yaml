@@ -13,12 +13,12 @@ spec:
     # The loaded model's real name, from ConfigMap chat-model. Never type it here.
     model: openai/${CHAT_MODEL_ID}
     apiBase: http://vllm-app.ai.svc.cluster.local:8000/v1
-    apiKey: "not-needed" # llama.cpp server has no --api-key set
+    apiKey: os.environ/STRATA_API_KEY
   # Hub metadata only (proven inert); keep identical on all four aliases.
   info:
     mode: chat
     maxInputTokens: 262144
     supportsFunctionCalling: true
-    supportsVision: true
+    supportsVision: false
     extra:
       supports_reasoning: true

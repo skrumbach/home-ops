@@ -11,3 +11,10 @@ resources:
   - ./priorityclass.yaml
   - ./prometheusrule.yaml
   - ./servicemonitor.yaml
+configMapGenerator:
+  - name: vllm-strata
+    files:
+      - ./strata/pdl.py
+      - ./strata/prep.sh
+generatorOptions:
+  disableNameSuffixHash: true
