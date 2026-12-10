@@ -6,17 +6,17 @@ metadata:
   name: vllm
 spec:
   interval: 1h
-  # The chat pod downloads its GGUF on first start (about 16 GiB, over 5 minutes) and the startup
-  # probe allows 30. The default 5m Helm timeout rolled the Q3_K_M swap back mid-download, so
-  # this matches the probe.
+  # The chat pod downloads its GGUF on first start (about 30 GiB with the projector, 8 minutes
+  # measured, then a 3 minute first load) and the startup probe allows 30. The default 5m Helm
+  # timeout rolled the Q3_K_M swap back mid-download, so this matches the probe.
   timeout: 30m
   chartRef:
     kind: OCIRepository
     name: vllm
   maxHistory: 2
   values:
-    # Placement is the devic.es/b70 request, not hostname affinity. KV at ctx
-    # 262144 is 2720 MiB at q8_0 (10 of 40 layers are full attention), about twice that at f16.
+    # Placement is the devic.es/b70 request, not hostname affinity. Only 10 of the 40 layers are
+    # full attention (2 KV heads of 256), so f16 KV at ctx 262144 is about 5 GiB by calculation.
     controllers:
       # Chat stays llama.cpp SYCL. This GPTQ cannot finish vLLM warmup on one B70
       # (intel/llm-scaler#382). The controller name stays vllm so the Service does not move.
@@ -44,21 +44,35 @@ spec:
           app:
             image:
               repository: ghcr.io/ggml-org/llama.cpp
-              # b12648 (2026-11-24, from b10820). b12648 dropped --no-mmap, now --load-mode none; no other flag here was
-              # removed. Bumped without a before/after benchmark: re-measure -ub 4096 on the next tag, and the two compound.
-              tag: server-intel-b12648@sha256:e82613e68bde198f51c696afb88b4eaa097cca22e0a4e96038865a5eafac1f31
+              # b13119 (2026-12-09, from b12648): the first server-intel tag that loads qwen4exp (llama.cpp #33626,
+              # merged 2026-12-03). b12648 cannot. Benched on this card before the bump; the embedder gives the same
+              # vectors on it as on b12648 (cosine 1.000000, no NaN). Re-measure -ub on the next tag.
+              tag: server-intel-b13119@sha256:aaec42c2585107f0ccdc45413745c6c20a97d78fbf92f037380da4935f2e61a9
             args:
               - -hf
-              # Q3_K_M of the official distill, not the IQ3_XXS APEX build: same quality on the
-              # graded suite and +28% decode (81 vs 63 t/s), because K-quants dequantize faster
-              # than IQ-quants on SYCL. Q4_K_M decodes 99 t/s but leaves 1.5 GiB of VRAM at 262K.
-              # Not abliterated. mmproj auto-loads.
-              # Tried 2026-11-13: llmfan46's heretic build of plain Qwen3.6-35B-A3B at Q3_K_M (still
-              # cached). Same decode speed and tool-call score, but 5x the completion tokens on the
-              # same 50 tasks (82k vs 16k, thinking), so each answer took about 2.7x as long.
+              # edward-lcl's imatrix Q3_K_M of the abliterated Qwen4-35B-A3B. Q4_K_M does not fit: with the
+              # per-layer embedding table on the CPU (-ot below), mradermacher's imatrix Q4_K_M still takes
+              # 27.3 GiB for weights and the 262K f16 KV, and its 8.9 GiB compute buffer fails to allocate on
+              # a 31.9 GiB card that also holds the embedder. K-quants beat IQ-quants on SYCL decode.
+              # This build keeps the tensors that qwen4exp cannot lose (hc_*, ssm, attn q/k, shared expert)
+              # at Q5_K/Q6_K; its model card puts a stock Q3_K_M at perplexity 14.09 against 7.73.
+              # Benched 2026-12-09 on b13119 at 262K f16 KV, -ub 1024: decode 85.6 t/s on novel text, prefill
+              # 2416 t/s at 16K and 776 t/s over a 199,649-token prompt, 3.4 GiB of VRAM free after it, and
+              # 50/50 on the graded suite with 1.36x the completion tokens of the Qwen3.8 distill (21.3k
+              # against 15.6k) in 351 s against 474 s. The distill was empero-ai's Q3_K_M until 2026-12-09.
+              # Tried 2026-11-13 and rejected: llmfan46's heretic Qwen3.6 at Q3_K_M, 5x the completion tokens.
+              # The repo ships no vision projector, so --mmproj-url below takes mradermacher's, which the
+              # bench loaded and answered an image question with.
               # The alias is the loaded model's real name, from ConfigMap chat-model
               # (apps/main/ai/chat-model.yaml). Change both together on a swap.
-              - empero-ai/Qwen3.8-35B-A3B-Distill-GGUF:Q3_K_M
+              - edward-lcl/Qwen4-35B-A3B-OBLITERATED-imatrix-GGUF:Q3_K_M
+              - --mmproj-url
+              - https://huggingface.co/mradermacher/Qwen4-35B-A3B-OBLITERATED-GGUF/resolve/main/Qwen4-35B-A3B-OBLITERATED.mmproj-f16.gguf
+              # per_layer_token_embd is 11.5 GB of every Qwen4 GGUF and a lookup table, so it stays in host
+              # memory (about 10.7 GiB of mapped pages in the pod). Loading a GGUF over 30 GB whole onto a
+              # B70 is reported to hang the card.
+              - -ot
+              - per_layer_token_embd=CPU
               - --alias
               - ${CHAT_MODEL_ID}
               - --host
@@ -74,8 +88,9 @@ spec:
               - --metrics
               - --flash-attn
               - "on"
-              # f16, not q8_0: decode is +12-16% at 16K+ context and VRAM stays ~9 GiB free.
-              # The oneDNN pin below stays. The servicemonitor kv label must match.
+              # f16, not q8_0: decode was +12-16% at 16K+ context on the Qwen3.8 distill (not re-measured on
+              # Qwen4). 3.4 GiB of VRAM stay free after a 200K prompt. The oneDNN pin below stays. The
+              # servicemonitor kv label must match.
               - --cache-type-k
               - f16
               - --cache-type-v
@@ -89,13 +104,14 @@ spec:
               - "4096"
               - --load-mode
               - none
-              # -ub 4096 with -b 8192: prefill +14% at 16K and +11% at 64K, decode unchanged, and
-              # 4 concurrent 16K requests finished 6% sooner with per-request decode 10.4 vs 6.7 t/s.
-              # The earlier rejection did not reproduce.
+              # -ub 1024 with -b 8192, not 4096. On Qwen4 the compute buffer follows -ub: at 4096 it is 8.9 GiB
+              # and the load fails for want of VRAM, at 2048 it loads with 1.75 GiB free, at 1024 with 3.9 GiB
+              # free. Prefill is 2416 t/s at 16K and 1544 t/s at 64K at 1024. The Qwen3.8 gain from 4096
+              # (+14% at 16K) does not apply: it would not load.
               - -b
               - "8192"
               - -ub
-              - "4096"
+              - "1024"
               # Drafts from n-grams already in the context, so there is no draft model and no VRAM cost.
               # Neutral on novel text (64.4 vs 64.3 t/s), faster only when the output copies the prompt.
               # draft-mtp was slower at short context and worse under concurrency. Do not swap it in
@@ -132,9 +148,12 @@ spec:
               requests:
                 # Equal to -t. The request is the CFS weight against tdarr on the same node.
                 cpu: "8"
-                # 12Gi = ~1232 MiB baseline + 2.7x the 4096 MiB cache. Below the working set this
-                # pod is evicted first. Do not raise it to silence VLLMMemoryRetainedAboveBound.
-                memory: 12Gi
+                # 24Gi = the old 12Gi (~1232 MiB baseline + 2.7x the 4096 MiB cache) plus the ~10.7 GiB
+                # per-layer embedding table that -ot keeps in host memory. Measured 2026-12-09 on this tag:
+                # working set 21.1 GiB (peak 21.8), of it 4.6 GiB anonymous and 10.7 GiB mapped file pages.
+                # Below the working set this pod is evicted first. The working set itself changed, so the
+                # request moves; do not raise it to silence VLLMMemoryRetainedAboveBound.
+                memory: 24Gi
                 devic.es/b70: 1
               limits:
                 # A limit cannot stop the host leak. Leave it above the request so a prefill
@@ -142,7 +161,8 @@ spec:
                 memory: 48Gi
                 devic.es/b70: 1
             probes:
-              # First boot downloads ~15GB (default GGUF + mmproj); allow 30 min
+              # First boot downloads ~30GB (Q3_K_M GGUF 29 GB + 0.9 GB mmproj, about 8 min measured) and
+              # loads for 3 more; allow 30 min
               startup:
                 enabled: true
                 custom: true
@@ -165,7 +185,7 @@ spec:
                   failureThreshold: 3
               liveness: *probe
 
-    # suffix pins the names vllm-app and vllm-models. With one service and one claim the
+    # suffix pins the names vllm-app and vllm-models-nvme. With one service and one claim the
     # chart would name both `vllm`, and Helm would delete the model cache.
     service:
       app:
@@ -177,14 +197,21 @@ spec:
 
     persistence:
       models:
-        suffix: models
+        # Was suffix models on ceph-block (claim vllm-models). A claim's storageClass cannot change, so the
+        # claim is new and Helm prunes the old one: the cache is re-downloaded once, about 8 minutes.
+        suffix: models-nvme
         type: persistentVolumeClaim
         accessMode: ReadWriteOnce
-        storageClass: ceph-block
+        # talos-3's install NVMe, not Ceph: both of its data NVMes are OSDs, and three replicas of 30 GB
+        # files buy nothing for a cache that -hf re-downloads. WaitForFirstConsumer binds the claim to
+        # the node the B70 request lands on, which can only be talos-3. The weights are read once into
+        # VRAM and host memory, so this changes restart time, not tokens per second.
+        storageClass: openebs-hostpath
         # Model cache (LLAMA_CACHE): `-hf` re-downloads the GGUF at start, so this claim is re-downloadable and not backed up.
-        # Each cached model is about 17 GiB with its mmproj; 75Gi holds four. A claim never
-        # shrinks: lowering this fails the Helm upgrade.
-        size: 75Gi
+        # The Q3_K_M is 29 GB plus a 0.9 GB projector, so 100Gi holds about three models. hostpath does not
+        # enforce the size, and the claim shares the install disk with container images (kubelet GC at 60%).
+        # A claim never shrinks: lowering this fails the Helm upgrade.
+        size: 100Gi
         advancedMounts:
           vllm:
             app:

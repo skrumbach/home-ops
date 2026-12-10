@@ -55,8 +55,10 @@ spec:
               vllm pod {{ $labels.pod }} is at
               {{ $value | humanizePercentage }} of its memory REQUEST. It has
               re-entered the kubelet's eviction exceeds-set and will now be
-              evicted before pods that stay within their requests. The 12Gi
-              request was sized on 2026-09-20 against a measured 5750 Mi peak.
+              evicted before pods that stay within their requests. The request
+              was 12Gi (sized on 2026-09-20 against a 5750 Mi peak) and became
+              24Gi on 2026-12-09 for the Qwen4 per-layer embedding table, against
+              a measured 21.8 GiB peak.
               If this is firing, either that sizing is wrong or host memory is
               leaking. If VLLMMemoryRetainedAboveBound is also firing, it is a
               leak, and raising the request only buys time.
@@ -69,23 +71,29 @@ spec:
           labels:
             severity: warning
 
-        # 3h floor above 8GiB, AND the live instant series. A range selector alone pages a
-        # terminated pod for up to 3h. Move the 8GiB threshold with --cache-ram.
+        # 3h floor above 20GiB, AND the live instant series. A range selector alone pages a
+        # terminated pod for up to 3h. Move the 20GiB threshold with --cache-ram and with the
+        # per-layer embedding table (-ot): it was 8GiB before the Qwen4 swap, and the table adds
+        # ~10.7GiB of mapped pages. Kept below the 24Gi request on purpose, so a floor above it means
+        # a leak and not a wrong request. The bench measured a 21.1 GiB working set, but in a pod
+        # that had just downloaded ~66 GB, so this may fire once in the hours after a first 30 GB
+        # download: re-derive it from min_over_time after a day in service.
         - alert: VLLMMemoryRetainedAboveBound
           annotations:
             summary: vllm is retaining more host memory than its bounded caches can hold
             description: >-
               vllm pod {{ $labels.pod }} has not dropped below
               {{ $value | humanize1024 }}B of working set in the last 3h.
-              Everything this server is meant to keep is bounded under ~7.2GiB
+              Everything this server is meant to keep is bounded under ~18GiB
               (baseline + the 4096 MiB prompt cache + one slot's context
-              checkpoints), so something is growing without bound. First
+              checkpoints + the 10.7 GiB per-layer embedding table), so
+              something is growing without bound. First
               suspect: the oneDNN SDPA leak is back. Check that the running
               image still honours GGML_SYCL_FA_ONEDNN=0.
           expr: |
             (
               min_over_time(container_memory_working_set_bytes{namespace="ai", pod=~"vllm-.*", container="app"}[3h])
-                > 8 * 1024^3
+                > 20 * 1024^3
             )
             and on (namespace, pod, container)
             container_memory_working_set_bytes{namespace="ai", pod=~"vllm-.*", container="app"}
