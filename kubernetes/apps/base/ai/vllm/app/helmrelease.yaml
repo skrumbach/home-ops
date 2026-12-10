@@ -14,6 +14,20 @@ spec:
     kind: OCIRepository
     name: vllm
   maxHistory: 2
+  # The Deployment's default progressDeadlineSeconds is 600. The first boot after a model swap downloads
+  # about 30 GB (8 minutes) and loads for 3 more, so the rollout was marked Failed at 10 minutes, Helm gave
+  # up on `timeout` above, and Flux rolled back (2026-12-10, PR #2986). 1800 matches the 30m startup probe
+  # and the Helm timeout. The chart has no value for this field, hence the patch.
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+              name: vllm
+            patch: |
+              - op: add
+                path: /spec/progressDeadlineSeconds
+                value: 1800
   values:
     # Placement is the devic.es/b70 request, not hostname affinity. Only 10 of the 40 layers are
     # full attention (2 KV heads of 256), so f16 KV at ctx 262144 is about 5 GiB by calculation.
