@@ -7,8 +7,9 @@ metadata:
 spec:
   targetNamespace: &namespace ai
   dependsOn:
-    - name: rook-ceph
-      namespace: rook-ceph
+    # The model cache is an openebs-hostpath claim on talos-3 (helmrelease persistence).
+    - name: openebs-hostpath
+      namespace: system
     - name: onepassword-store
       namespace: security
   healthChecks:

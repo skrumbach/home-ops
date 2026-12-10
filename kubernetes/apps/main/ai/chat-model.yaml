@@ -11,4 +11,4 @@ kind: ConfigMap
 metadata:
   name: chat-model
 data:
-  CHAT_MODEL_ID: Qwen3.8-35B-A3B-Distill
+  CHAT_MODEL_ID: Qwen4-35B-A3B-OBLITERATED
