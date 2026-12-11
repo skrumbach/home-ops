@@ -134,6 +134,27 @@ spec:
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
 metadata:
+  name: venice-amazon-ergo-1-0
+spec:
+  modelName: venice/amazon-ergo-1-0
+  proxyRef: litellm
+  params:
+    model: veniceai/amazon-ergo-1-0
+    apiKey: os.environ/VENICE_API_KEY
+  info:
+    mode: chat
+    maxInputTokens: 1048568
+    maxOutputTokens: 131072
+    supportsFunctionCalling: true
+    extra:
+      input_cost_per_token: 0.000001
+      output_cost_per_token: 0.000003
+      cache_read_input_token_cost: 0.00000003
+      supports_reasoning: true
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
   name: venice-claude-fable-5
 spec:
   modelName: venice/claude-fable-5
@@ -757,6 +778,24 @@ spec:
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
 metadata:
+  name: venice-e2ee-gemma-4-26b-a4b-uncensored-p
+spec:
+  modelName: venice/e2ee-gemma-4-26b-a4b-uncensored-p
+  proxyRef: litellm
+  params:
+    model: veniceai/e2ee-gemma-4-26b-a4b-uncensored-p
+    apiKey: os.environ/VENICE_API_KEY
+  info:
+    mode: chat
+    maxInputTokens: 64000
+    maxOutputTokens: 4096
+    extra:
+      input_cost_per_token: 0.00000019
+      output_cost_per_token: 0.00000088
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
   name: venice-e2ee-glm-5-3-flash
 spec:
   modelName: venice/e2ee-glm-5-3-flash
@@ -775,6 +814,67 @@ spec:
       output_cost_per_token: 0.00000054
       cache_read_input_token_cost: 0.000000038
       supports_reasoning: true
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: venice-e2ee-glm-5-3-p
+spec:
+  modelName: venice/e2ee-glm-5-3-p
+  proxyRef: litellm
+  params:
+    model: veniceai/e2ee-glm-5-3-p
+    apiKey: os.environ/VENICE_API_KEY
+  info:
+    mode: chat
+    maxInputTokens: 1000000
+    maxOutputTokens: 32768
+    supportsFunctionCalling: true
+    extra:
+      input_cost_per_token: 0.00000175
+      output_cost_per_token: 0.0000055
+      cache_read_input_token_cost: 0.000000325
+      supports_reasoning: true
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: venice-e2ee-kimi-k3-1-pro-p
+spec:
+  modelName: venice/e2ee-kimi-k3-1-pro-p
+  proxyRef: litellm
+  params:
+    model: veniceai/e2ee-kimi-k3-1-pro-p
+    apiKey: os.environ/VENICE_API_KEY
+  info:
+    mode: chat
+    maxInputTokens: 1000000
+    maxOutputTokens: 131072
+    supportsFunctionCalling: true
+    supportsVision: true
+    extra:
+      input_cost_per_token: 0.0000025
+      output_cost_per_token: 0.0000125
+      cache_read_input_token_cost: 0.00000025
+      supports_reasoning: true
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: venice-e2ee-qwen-2-5-7b-p
+spec:
+  modelName: venice/e2ee-qwen-2-5-7b-p
+  proxyRef: litellm
+  params:
+    model: veniceai/e2ee-qwen-2-5-7b-p
+    apiKey: os.environ/VENICE_API_KEY
+  info:
+    mode: chat
+    maxInputTokens: 32000
+    maxOutputTokens: 4096
+    extra:
+      input_cost_per_token: 0.00000005
+      output_cost_per_token: 0.00000013
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
@@ -822,17 +922,18 @@ spec:
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
 metadata:
-  name: venice-e2ee-qwen3-vl-30b-a3b
+  name: venice-e2ee-qwen3-vl-30b-a3b-p
 spec:
-  modelName: venice/e2ee-qwen3-vl-30b-a3b
+  modelName: venice/e2ee-qwen3-vl-30b-a3b-p
   proxyRef: litellm
   params:
-    model: veniceai/e2ee-qwen3-vl-30b-a3b
+    model: veniceai/e2ee-qwen3-vl-30b-a3b-p
     apiKey: os.environ/VENICE_API_KEY
   info:
     mode: chat
-    maxInputTokens: 16384
+    maxInputTokens: 128000
     maxOutputTokens: 4096
+    supportsFunctionCalling: true
     supportsVision: true
     extra:
       input_cost_per_token: 0.00000025
@@ -1011,9 +1112,9 @@ spec:
     supportsFunctionCalling: true
     supportsVision: true
     extra:
-      input_cost_per_token: 0.0000025
-      output_cost_per_token: 0.0000125
-      cache_read_input_token_cost: 0.000000125
+      input_cost_per_token: 0.000005
+      output_cost_per_token: 0.000025
+      cache_read_input_token_cost: 0.00000025
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -1033,9 +1134,9 @@ spec:
     supportsFunctionCalling: true
     supportsVision: true
     extra:
-      input_cost_per_token: 0.0000025
-      output_cost_per_token: 0.0000125
-      cache_read_input_token_cost: 0.000000125
+      input_cost_per_token: 0.000005
+      output_cost_per_token: 0.000025
+      cache_read_input_token_cost: 0.00000025
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -1081,26 +1182,6 @@ spec:
       output_cost_per_token: 0.00001875
       cache_read_input_token_cost: 0.0000001875
       supports_reasoning: true
----
-apiVersion: litellm.home-operations.com/v1alpha1
-kind: LiteLLMModel
-metadata:
-  name: venice-gemma-4-uncensored
-spec:
-  modelName: venice/gemma-4-uncensored
-  proxyRef: litellm
-  params:
-    model: veniceai/gemma-4-uncensored
-    apiKey: os.environ/VENICE_API_KEY
-  info:
-    mode: chat
-    maxInputTokens: 256000
-    maxOutputTokens: 8192
-    supportsFunctionCalling: true
-    supportsVision: true
-    extra:
-      input_cost_per_token: 0.0000001625
-      output_cost_per_token: 0.0000005
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
@@ -1343,27 +1424,6 @@ spec:
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
 metadata:
-  name: venice-hy4-preview
-spec:
-  modelName: venice/hy4-preview
-  proxyRef: litellm
-  params:
-    model: veniceai/hy4-preview
-    apiKey: os.environ/VENICE_API_KEY
-  info:
-    mode: chat
-    maxInputTokens: 1048576
-    maxOutputTokens: 64000
-    supportsFunctionCalling: true
-    extra:
-      input_cost_per_token: 0.0000010425
-      output_cost_per_token: 0.00000312625
-      cache_read_input_token_cost: 0.0000000525
-      supports_reasoning: true
----
-apiVersion: litellm.home-operations.com/v1alpha1
-kind: LiteLLMModel
-metadata:
   name: venice-inkling-2-mini
 spec:
   modelName: venice/inkling-2-mini
@@ -1392,28 +1452,6 @@ spec:
   proxyRef: litellm
   params:
     model: veniceai/kimi-k2-6
-    apiKey: os.environ/VENICE_API_KEY
-  info:
-    mode: chat
-    maxInputTokens: 256000
-    maxOutputTokens: 65536
-    supportsFunctionCalling: true
-    supportsVision: true
-    extra:
-      input_cost_per_token: 0.00000075
-      output_cost_per_token: 0.0000035
-      cache_read_input_token_cost: 0.00000016
-      supports_reasoning: true
----
-apiVersion: litellm.home-operations.com/v1alpha1
-kind: LiteLLMModel
-metadata:
-  name: venice-kimi-k2-7-code
-spec:
-  modelName: venice/kimi-k2-7-code
-  proxyRef: litellm
-  params:
-    model: veniceai/kimi-k2-7-code
     apiKey: os.environ/VENICE_API_KEY
   info:
     mode: chat
@@ -1556,48 +1594,6 @@ spec:
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
 metadata:
-  name: venice-minimax-m25
-spec:
-  modelName: venice/minimax-m25
-  proxyRef: litellm
-  params:
-    model: veniceai/minimax-m25
-    apiKey: os.environ/VENICE_API_KEY
-  info:
-    mode: chat
-    maxInputTokens: 198000
-    maxOutputTokens: 32768
-    supportsFunctionCalling: true
-    extra:
-      input_cost_per_token: 0.00000027
-      output_cost_per_token: 0.00000095
-      cache_read_input_token_cost: 0.00000003
-      supports_reasoning: true
----
-apiVersion: litellm.home-operations.com/v1alpha1
-kind: LiteLLMModel
-metadata:
-  name: venice-minimax-m27
-spec:
-  modelName: venice/minimax-m27
-  proxyRef: litellm
-  params:
-    model: veniceai/minimax-m27
-    apiKey: os.environ/VENICE_API_KEY
-  info:
-    mode: chat
-    maxInputTokens: 198000
-    maxOutputTokens: 32768
-    supportsFunctionCalling: true
-    extra:
-      input_cost_per_token: 0.000000375
-      output_cost_per_token: 0.0000015
-      cache_read_input_token_cost: 0.00000006875
-      supports_reasoning: true
----
-apiVersion: litellm.home-operations.com/v1alpha1
-kind: LiteLLMModel
-metadata:
   name: venice-minimax-m3-1-flash
 spec:
   modelName: venice/minimax-m3-1-flash
@@ -1637,6 +1633,28 @@ spec:
       input_cost_per_token: 0.0000003
       output_cost_per_token: 0.0000012
       cache_read_input_token_cost: 0.00000006
+      supports_reasoning: true
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: venice-minimax-m4
+spec:
+  modelName: venice/minimax-m4
+  proxyRef: litellm
+  params:
+    model: veniceai/minimax-m4
+    apiKey: os.environ/VENICE_API_KEY
+  info:
+    mode: chat
+    maxInputTokens: 1000000
+    maxOutputTokens: 131072
+    supportsFunctionCalling: true
+    supportsVision: true
+    extra:
+      input_cost_per_token: 0.000001
+      output_cost_per_token: 0.000003875
+      cache_read_input_token_cost: 0.0000000625
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -1706,6 +1724,26 @@ spec:
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
 metadata:
+  name: venice-nvidia-nemotron-3-5-lightning-30b-a3b
+spec:
+  modelName: venice/nvidia-nemotron-3-5-lightning-30b-a3b
+  proxyRef: litellm
+  params:
+    model: veniceai/nvidia-nemotron-3-5-lightning-30b-a3b
+    apiKey: os.environ/VENICE_API_KEY
+  info:
+    mode: chat
+    maxInputTokens: 262144
+    maxOutputTokens: 32768
+    supportsFunctionCalling: true
+    extra:
+      input_cost_per_token: 0.000000075
+      output_cost_per_token: 0.0000003
+      supports_reasoning: true
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
   name: venice-nvidia-nemotron-3-5-super-vl-120b-a12b
 spec:
   modelName: venice/nvidia-nemotron-3-5-super-vl-120b-a12b
@@ -1724,25 +1762,6 @@ spec:
       output_cost_per_token: 0.0000005
       cache_read_input_token_cost: 0.00000004
       supports_reasoning: true
----
-apiVersion: litellm.home-operations.com/v1alpha1
-kind: LiteLLMModel
-metadata:
-  name: venice-nvidia-nemotron-3-nano-30b-a3b
-spec:
-  modelName: venice/nvidia-nemotron-3-nano-30b-a3b
-  proxyRef: litellm
-  params:
-    model: veniceai/nvidia-nemotron-3-nano-30b-a3b
-    apiKey: os.environ/VENICE_API_KEY
-  info:
-    mode: chat
-    maxInputTokens: 128000
-    maxOutputTokens: 16384
-    supportsFunctionCalling: true
-    extra:
-      input_cost_per_token: 0.000000075
-      output_cost_per_token: 0.0000003
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
@@ -2042,10 +2061,10 @@ spec:
     supportsFunctionCalling: true
     supportsVision: true
     extra:
-      input_cost_per_token: 0.000004
-      output_cost_per_token: 0.00002
-      cache_read_input_token_cost: 0.0000004
-      cache_creation_input_token_cost: 0.000005
+      input_cost_per_token: 0.000005
+      output_cost_per_token: 0.00003
+      cache_read_input_token_cost: 0.0000005
+      cache_creation_input_token_cost: 0.00000625
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -2065,10 +2084,10 @@ spec:
     supportsFunctionCalling: true
     supportsVision: true
     extra:
-      input_cost_per_token: 0.000004
-      output_cost_per_token: 0.00002
-      cache_read_input_token_cost: 0.0000004
-      cache_creation_input_token_cost: 0.000005
+      input_cost_per_token: 0.000005
+      output_cost_per_token: 0.00003
+      cache_read_input_token_cost: 0.0000005
+      cache_creation_input_token_cost: 0.00000625
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -2373,6 +2392,29 @@ spec:
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
 metadata:
+  name: venice-openai-gpt-63-astra
+spec:
+  modelName: venice/openai-gpt-63-astra
+  proxyRef: litellm
+  params:
+    model: veniceai/openai-gpt-63-astra
+    apiKey: os.environ/VENICE_API_KEY
+  info:
+    mode: chat
+    maxInputTokens: 1050000
+    maxOutputTokens: 128000
+    supportsFunctionCalling: true
+    supportsVision: true
+    extra:
+      input_cost_per_token: 0.000008
+      output_cost_per_token: 0.00004
+      cache_read_input_token_cost: 0.0000004
+      cache_creation_input_token_cost: 0.00001
+      supports_reasoning: true
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
   name: venice-openai-gpt-oss-120b
 spec:
   modelName: venice/openai-gpt-oss-120b
@@ -2389,27 +2431,6 @@ spec:
       input_cost_per_token: 0.00000007
       output_cost_per_token: 0.0000003
       supports_reasoning: true
----
-apiVersion: litellm.home-operations.com/v1alpha1
-kind: LiteLLMModel
-metadata:
-  name: venice-pareto
-spec:
-  modelName: venice/pareto
-  proxyRef: litellm
-  params:
-    model: veniceai/pareto
-    apiKey: os.environ/VENICE_API_KEY
-  info:
-    mode: chat
-    maxInputTokens: 1000000
-    maxOutputTokens: 32768
-    supportsFunctionCalling: true
-    supportsVision: true
-    extra:
-      input_cost_per_token: 0.000001
-      output_cost_per_token: 0.000004
-      cache_read_input_token_cost: 0.0000000375
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
@@ -2570,6 +2591,27 @@ spec:
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
 metadata:
+  name: venice-qwen-4-35b-a3b
+spec:
+  modelName: venice/qwen-4-35b-a3b
+  proxyRef: litellm
+  params:
+    model: veniceai/qwen-4-35b-a3b
+    apiKey: os.environ/VENICE_API_KEY
+  info:
+    mode: chat
+    maxInputTokens: 500000
+    maxOutputTokens: 65536
+    supportsFunctionCalling: true
+    supportsVision: true
+    extra:
+      input_cost_per_token: 0.00000004
+      output_cost_per_token: 0.0000003
+      supports_reasoning: true
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
   name: venice-qwen-4-max
 spec:
   modelName: venice/qwen-4-max
@@ -2607,26 +2649,6 @@ spec:
     extra:
       input_cost_per_token: 0.00000015
       output_cost_per_token: 0.00000075
----
-apiVersion: litellm.home-operations.com/v1alpha1
-kind: LiteLLMModel
-metadata:
-  name: venice-qwen3-235b-a22b-thinking-2507
-spec:
-  modelName: venice/qwen3-235b-a22b-thinking-2507
-  proxyRef: litellm
-  params:
-    model: veniceai/qwen3-235b-a22b-thinking-2507
-    apiKey: os.environ/VENICE_API_KEY
-  info:
-    mode: chat
-    maxInputTokens: 128000
-    maxOutputTokens: 16384
-    supportsFunctionCalling: true
-    extra:
-      input_cost_per_token: 0.00000045
-      output_cost_per_token: 0.0000035
-      supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
@@ -2838,28 +2860,6 @@ spec:
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
 metadata:
-  name: venice-xiaomi-mimo-v2-5
-spec:
-  modelName: venice/xiaomi-mimo-v2-5
-  proxyRef: litellm
-  params:
-    model: veniceai/xiaomi-mimo-v2-5
-    apiKey: os.environ/VENICE_API_KEY
-  info:
-    mode: chat
-    maxInputTokens: 1000000
-    maxOutputTokens: 65536
-    supportsFunctionCalling: true
-    supportsVision: true
-    extra:
-      input_cost_per_token: 0.0000004
-      output_cost_per_token: 0.000002
-      cache_read_input_token_cost: 0.00000008
-      supports_reasoning: true
----
-apiVersion: litellm.home-operations.com/v1alpha1
-kind: LiteLLMModel
-metadata:
   name: venice-xiaomi-mimo-v2-6-flash
 spec:
   modelName: venice/xiaomi-mimo-v2-6-flash
@@ -3005,48 +3005,6 @@ spec:
       input_cost_per_token: 0.0000004
       output_cost_per_token: 0.00000175
       cache_read_input_token_cost: 0.00000008
-      supports_reasoning: true
----
-apiVersion: litellm.home-operations.com/v1alpha1
-kind: LiteLLMModel
-metadata:
-  name: venice-zai-org-glm-5
-spec:
-  modelName: venice/zai-org-glm-5
-  proxyRef: litellm
-  params:
-    model: veniceai/zai-org-glm-5
-    apiKey: os.environ/VENICE_API_KEY
-  info:
-    mode: chat
-    maxInputTokens: 198000
-    maxOutputTokens: 32000
-    supportsFunctionCalling: true
-    extra:
-      input_cost_per_token: 0.000001
-      output_cost_per_token: 0.0000032
-      cache_read_input_token_cost: 0.0000002
-      supports_reasoning: true
----
-apiVersion: litellm.home-operations.com/v1alpha1
-kind: LiteLLMModel
-metadata:
-  name: venice-zai-org-glm-5-1
-spec:
-  modelName: venice/zai-org-glm-5-1
-  proxyRef: litellm
-  params:
-    model: veniceai/zai-org-glm-5-1
-    apiKey: os.environ/VENICE_API_KEY
-  info:
-    mode: chat
-    maxInputTokens: 200000
-    maxOutputTokens: 80000
-    supportsFunctionCalling: true
-    extra:
-      input_cost_per_token: 0.00000133
-      output_cost_per_token: 0.00000418
-      cache_read_input_token_cost: 0.000000247
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1

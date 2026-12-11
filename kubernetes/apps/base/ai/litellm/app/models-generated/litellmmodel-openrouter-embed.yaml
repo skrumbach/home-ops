@@ -167,6 +167,66 @@ spec:
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
 metadata:
+  name: openrouter-embed-cohere-embed-english-v3.0
+spec:
+  modelName: openrouter/cohere/embed-english-v3.0
+  proxyRef: litellm
+  params:
+    model: openrouter/cohere/embed-english-v3.0
+    apiKey: os.environ/OPENROUTER_API_KEY
+  info:
+    mode: embedding
+    maxInputTokens: 512
+    extra:
+      input_cost_per_token: 0.0000001
+      output_cost_per_token: 0
+      supported_endpoints:
+        - /v1/embeddings
+      enforce_supported_endpoints: true
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: openrouter-embed-cohere-embed-multilingual-v3.0
+spec:
+  modelName: openrouter/cohere/embed-multilingual-v3.0
+  proxyRef: litellm
+  params:
+    model: openrouter/cohere/embed-multilingual-v3.0
+    apiKey: os.environ/OPENROUTER_API_KEY
+  info:
+    mode: embedding
+    maxInputTokens: 512
+    extra:
+      input_cost_per_token: 0.0000001
+      output_cost_per_token: 0
+      supported_endpoints:
+        - /v1/embeddings
+      enforce_supported_endpoints: true
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: openrouter-embed-cohere-embed-v4
+spec:
+  modelName: openrouter/cohere/embed-v4
+  proxyRef: litellm
+  params:
+    model: openrouter/cohere/embed-v4
+    apiKey: os.environ/OPENROUTER_API_KEY
+  info:
+    mode: embedding
+    maxInputTokens: 128000
+    extra:
+      input_cost_per_token: 0.00000012
+      output_cost_per_token: 0
+      supported_endpoints:
+        - /v1/embeddings
+      enforce_supported_endpoints: true
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
   name: openrouter-embed-google-gemini-embedding-001
 spec:
   modelName: openrouter/google/gemini-embedding-001
