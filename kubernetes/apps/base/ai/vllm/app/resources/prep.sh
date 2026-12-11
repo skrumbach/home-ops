@@ -81,6 +81,13 @@ PYEOF
   echo "$PREP_ID" > "$R/.prepared"
 fi
 
+# 5b. The picture projector (mmproj): the same file llama.cpp used (mradermacher's f16, 0.9 GB). The reader program
+#     itself is built by the `vision` init container (vision-build.sh) into $R/vision. Outside the stamp: fetch is
+#     idempotent, and a pod restarted after a PREP_ID bump still finds it.
+mkdir -p "$R/vision"
+fetch https://huggingface.co/mradermacher/Qwen4-35B-A3B-OBLITERATED-GGUF/resolve/main/Qwen4-35B-A3B-OBLITERATED.mmproj-f16.gguf \
+  "$R/vision/Qwen4-35B-A3B-OBLITERATED.mmproj-f16.gguf" df84e098ede759c16de999fb08fa14f3f67931bf3419e20e3b37bcc204799d41
+
 # 6. The run config, rewritten every start so CHAT_MODEL_ID and the context follow the manifest.
 #    These are the flags the 2026-12-10 trial ran with, not the launcher's defaults: the launcher's B-series
 #    defaults (--kv-resident 32768, MTP spec 3) die on the first request on a B70 (Niko1221/Strata#8104).
@@ -118,6 +125,16 @@ cfg = {
     "qwen4_mtp_mode": "auto",
     "backend": "sycl",
     "env": {"STRATA_VERIFY_DEVICE_PLAN": "1"},
+    # Pictures: the CPU reader built by the vision init container. gpu=false keeps it off the card (the SYCL reader
+    # takes about 1.4 GiB of the roughly 3.2 GiB that is free). "model" is required by the server's reader launcher
+    # and ignored by the reader. The server adds --vision to the engine arguments by itself when this section is
+    # there (it logs a note saying so); that is exactly the configuration that was tested on the B70.
+    "vision": {
+        "exe": R + "/vision/strata-vision",
+        "mmproj": R + "/vision/Qwen4-35B-A3B-OBLITERATED.mmproj-f16.gguf",
+        "model": R + "/trunk40.gguf",
+        "gpu": False, "threads": 8, "max_tokens": 300,
+    },
 }
 json.dump(cfg, open(R + "/run.json", "w"), indent=1)
 print("wrote", R + "/run.json")

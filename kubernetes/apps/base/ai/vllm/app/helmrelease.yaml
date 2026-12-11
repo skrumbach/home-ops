@@ -75,6 +75,32 @@ spec:
                 memory: 4Gi
               limits:
                 memory: 24Gi
+          # Builds the picture reader (strata-vision, CPU) from Strata's source at a pinned commit, once, into
+          # /models/strata/vision. Its own image because the Strata image has no compiler, git or curl; apt needs
+          # root, so it keeps a few capabilities that `prep` drops. Stamp-guarded: a restart only reads the stamp.
+          # First boot adds about 5 minutes (apt, clone, 1 minute compile). No GPU needed.
+          vision:
+            image:
+              repository: docker.io/library/ubuntu
+              tag: 24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391
+            command: ["/bin/bash", "/config/vision-build.sh"]
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                  - ALL
+                add:
+                  - CHOWN
+                  - DAC_OVERRIDE
+                  - FOWNER
+                  - SETGID
+                  - SETUID
+            resources:
+              requests:
+                cpu: 500m
+                memory: 2Gi
+              limits:
+                memory: 8Gi
         containers:
           app:
             image: *image
@@ -165,6 +191,8 @@ spec:
           vllm:
             prep:
               - path: /models
+            vision:
+              - path: /models
             app:
               - path: /models
       config:
@@ -174,6 +202,9 @@ spec:
         advancedMounts:
           vllm:
             prep:
+              - path: /config
+                readOnly: true
+            vision:
               - path: /config
                 readOnly: true
       shm:

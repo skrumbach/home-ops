@@ -14,7 +14,8 @@ resources:
 configMapGenerator:
   - name: vllm-strata
     files:
-      - ./strata/pdl.py
-      - ./strata/prep.sh
+      - ./resources/pdl.py
+      - ./resources/prep.sh
+      - ./resources/vision-build.sh
 generatorOptions:
   disableNameSuffixHash: true

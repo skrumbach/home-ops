@@ -4,7 +4,7 @@
 
 > The local chat model server on the shared Arc Pro B70: the [Strata](https://github.com/Niko1221/Strata) SYCL engine behind `vllm-app:8000`, which LiteLLM reaches as `chat-local`.
 >
-> **This branch swaps the engine from llama.cpp to Strata and the rest of this README still describes llama.cpp.** Read [strata.md](strata.md) first: why, what was measured, why vision is off, and what is untested. If the swap is not merged, this note does not exist.
+> **This branch swaps the engine from llama.cpp to Strata and the rest of this README still describes llama.cpp.** Read [strata.md](strata.md) first: why, what was measured, how pictures are served and what was measured about parallel requests, and what is untested. If the swap is not merged, this note does not exist.
 
 **Live facts:** <https://skrumbach.github.io/home-ops/apps/ai/vllm/> (workloads, routes, storage, backups, secrets and alerts, generated on every merge)
 

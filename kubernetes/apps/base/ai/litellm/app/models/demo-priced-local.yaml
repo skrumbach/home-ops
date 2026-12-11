@@ -18,7 +18,7 @@ spec:
     mode: chat
     maxInputTokens: 262144
     supportsFunctionCalling: true
-    supportsVision: false
+    supportsVision: true
     # Governance-accounting prices so demo's $0.05 cap is exhaustible by one smoke test.
     extra:
       input_cost_per_token: 0.00005
