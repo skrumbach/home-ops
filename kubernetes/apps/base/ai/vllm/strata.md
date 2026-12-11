@@ -163,5 +163,6 @@ is still on the claim if it was not deleted, otherwise it re-downloads (about 8 
 
 ## Re-running the trial by hand
 
-The trial pod, config and results are described in the PR. The prepared files from the trial may still be on the
-claim `ai/strata-trial-data` (delete it when this is decided).
+The trial pods, configs and results are described in the PR comments. The trial volume `ai/strata-trial-data` was
+deleted on 2026-12-10 once the vision work was done, so nothing from the trials is left on the cluster: a re-run
+starts from the first-boot `prep` and `vision` steps of this change (about 22 minutes).
