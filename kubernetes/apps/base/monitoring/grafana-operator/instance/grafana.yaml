@@ -11,7 +11,7 @@ spec:
   # Pinned: the operator's own default moves with every operator release. The `brand` init container
   # below must name the same image: one Renovate manager (.renovate/customManagers.json5) reads both
   # lines, so they move in one PR.
-  version: 12.4.17
+  version: 13.4.0
   # The operator signs in to Grafana with these two env values over basic auth. They come from
   # Secret grafana-admin-secret (monitoring/grafana, ExternalSecret grafana, 1Password item grafana),
   # which is also the break-glass login.
@@ -80,7 +80,7 @@ spec:
             - name: brand
               # The image of spec.version above, bumped with it. Tag and digest must both be those of
               # that version: a digest of another version makes this container copy the wrong files.
-              image: docker.io/grafana/grafana:12.4.17@sha256:dd99fc996790aa7d70afa503d81df867f5be799277f5b63386a3e94b6f17181b
+              image: docker.io/grafana/grafana:13.4.0@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2
               command:
                 - /bin/sh
                 - -ec
