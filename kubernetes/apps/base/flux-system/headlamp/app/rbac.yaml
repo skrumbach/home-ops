@@ -7,15 +7,6 @@ metadata:
   namespace: flux-system
 automountServiceAccountToken: true
 ---
-apiVersion: v1
-kind: Secret
-metadata:
-  name: &name headlamp-admin
-  namespace: flux-system
-  annotations:
-    kubernetes.io/service-account.name: *name
-type: kubernetes.io/service-account-token
----
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
