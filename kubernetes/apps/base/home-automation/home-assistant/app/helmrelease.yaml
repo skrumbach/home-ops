@@ -38,8 +38,8 @@ spec:
               tag: 1.38.0@sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4
             env:
               # renovate: datasource=github-releases depName=christiaangoossens/hass-oidc-auth
-              OIDC_VERSION: v1.2.1
-              OIDC_SHA256: e5badaaacaa63cfd6fe733924a05e76d75058836190398598fb24de57cd47ccd
+              OIDC_VERSION: v1.4.0
+              OIDC_SHA256: b0d27b8128ccc9bdca9f0962fd5fa44c5c790c34fa6c01851b73a8ac4b43a0fb
             command:
               - sh
               - -c
