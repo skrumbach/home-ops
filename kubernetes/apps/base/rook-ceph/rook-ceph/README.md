@@ -90,7 +90,7 @@ flowchart LR
 | Setting | Value | Why |
 |---|---|---|
 | `cephClusterSpec.security.cephx.daemon` | `keyType: aes256k`, `keyGeneration: 2` | The next rotation sets `keyGeneration` to the current value plus one. `csi` stays `aes`, because kernel clients need Linux 7.0 or newer. |
-| `mon_auth_allow_insecure_key`, `mon_auth_emergency_allowed_ciphers` | left alone | Turning them off cuts auth on every RBD map and CephFS mount. They cause the `AUTH_INSECURE_*` warnings. |
+| `mon_auth_allow_insecure_key`, `mon_auth_emergency_allowed_ciphers` | left alone | Turning them off cuts auth on every RBD map and CephFS mount. They cause the `AUTH_INSECURE_*` warnings, which are muted outside Git (Known gaps). |
 | `client.rgw.rgw_sigv4_insecure` | `"false"` | Restores the CVE-2026-54330 `x-amz-*` check. Rook does not delete a removed key from the mon DB, so the key stays. After a Ceph bump, an unsigned content-type PUT must return 200 and an unsigned `x-amz-*` PUT 403. |
 | `osd.osd_memory_target`, OSD `resources` | 10 GiB, request 12Gi, limit 14Gi | The target is the BlueStore cache, not RSS. The request sits above the 9317 Mi peak, and the limit lets a spike burst. OSDs stay Burstable. |
 | `osd_mclock_profile` | `high_client_ops` | Client I/O outranks background work on latency-sensitive drives. |
@@ -178,5 +178,21 @@ The rules are in [`cluster/prometheusrule.yaml`](cluster/prometheusrule.yaml).
 - **Leave new claims off `ceph-filesystem`.** Use `ceph-filesystem-rwx` for RWX.
 - **talos-3 has a `PreferNoSchedule` taint.** A hard `NoSchedule` strands drains. MDS and RGW have no toleration
   for it.
+
+## Known gaps
+
+- **Four AUTH health warnings are muted, and not by Git.** `AUTH_EMERGENCY_CIPHERS_SET`,
+  `AUTH_INSECURE_CLIENT_KEY_TYPE`, `AUTH_INSECURE_KEYS_ALLOWED` and `AUTH_INSECURE_KEYS_CREATABLE` are muted in
+  the live cluster, so `ceph status` reads `HEALTH_OK` while the `CephCluster` status still lists the four checks.
+  Nothing in this repository sets the mute, so it is inferred to be set by hand; that is not verified.
+  - **Accepted because** CSI stays on `aes` until every node runs Linux 7.0 or newer (6.18 when this was written),
+    so the monitors must keep allowing the older key type and ciphers (Settings that matter).
+  - **Mitigation:** the host firewall `ceph-lan-isolation` in `kube-system/cilium` denies `world` on the mon and
+    Ceph daemon ports (3300, 6789, 6800 to 7568). It only denies.
+  - **Removing the mute waits on** every node running Linux 7.0 or newer, plus a separate reviewed CSI key change
+    in Git, with `keyGeneration` only going up. Until then the two `mon_auth_*` options stay as they are.
+  - **Owner:** not recorded. To be filled in by the cluster owner.
+  - **Not verified:** who set the mute, whether it has a time limit, and which 5 client entities hold insecure
+    keys (`ceph auth ls` needs the admin kubeconfig).
 
 Upstream: [Rook docs](https://rook.io/docs/rook/latest-release/), [Ceph docs](https://docs.ceph.com/)
