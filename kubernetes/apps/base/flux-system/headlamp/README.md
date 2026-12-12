@@ -11,9 +11,9 @@
 - **Shows the cluster.** Headlamp at `headlamp.sklab.dev` on `envoy-internal` only.
 - **Shows Flux.** An init container installs the `headlamp-plugin-flux` plugin into the plugins volume.
 - **Signs people in twice.** Envoy checks Pocket ID first (SecurityPolicy `headlamp-auth`, group `admins`). Headlamp's
-  own sign-in then takes the token of ServiceAccount `headlamp-admin`.
-- **Hands out the token.** PushSecret `headlamp-admin` writes the ServiceAccount token to 1Password item
-  `headlamp`, property `token`, the token that Headlamp's own sign-in takes.
+  own sign-in then takes a short-lived token of ServiceAccount `headlamp-admin`.
+- **Stores no token.** There is no permanent token Secret, and nothing pushes a token to 1Password. A person mints
+  a token when they sign in (Operate it).
 - **Keeps plugins** on a 1Gi `ceph-block` PVC named `headlamp`. It is not backed up.
 
 ## Why it is built this way
@@ -40,9 +40,6 @@ flowchart LR
   pvc["PVC<br/>headlamp"] -->|/build/plugins| pod
   sa["ServiceAccount<br/>headlamp-admin"] --> pod
   crb["ClusterRoleBinding<br/>headlamp-admin"] -->|cluster-admin| sa
-  tok["Secret<br/>headlamp-admin"] -->|SA token| sa
-  tok --> ps["PushSecret<br/>headlamp-admin"]
-  ps -->|item headlamp, token| op[("1Password<br/>item headlamp")]
   gw["Gateway<br/>envoy-internal"] -->|headlamp.sklab.dev| rt["HTTPRoute<br/>headlamp"]
   sp["SecurityPolicy<br/>headlamp-auth"] -->|OIDC| rt
   rt --> pod
@@ -51,7 +48,7 @@ flowchart LR
   classDef accent fill:#0D102C,stroke:#D946E6,stroke-width:2px,color:#FFFFFF
   classDef ext fill:#090C22,stroke:#A57BFF,color:#CDD2E6
   class pod accent
-  class op,pid ext
+  class pid ext
 ```
 
 </details>
@@ -63,14 +60,14 @@ flowchart LR
    `client-id` and `client-secret`. The SecurityPolicy reads both.
 4. A person opens `https://headlamp.sklab.dev`. Envoy sends them to Pocket ID, which admits only group `admins`, and
    back to `/oauth2/callback`.
-5. Headlamp then asks for a token: the one of `headlamp-admin`, bound to `cluster-admin`. Every Kubernetes call from the dashboard runs with that identity.
+5. Headlamp then asks for a token: a short-lived one of `headlamp-admin`, bound to `cluster-admin`. Every Kubernetes call from the dashboard runs with that identity.
 
 ## Settings that matter
 
 | Setting | Value | Why |
 |---|---|---|
 | `postRenderers` `/spec/strategy` | `type: Recreate` | The RWO volume cannot attach to two nodes (see above). |
-| `serviceAccount` | `create: false`, `name: headlamp-admin` | The ServiceAccount comes from [`app/rbac.yaml`](app/rbac.yaml), with a long-lived token Secret of the same name. |
+| `serviceAccount` | `create: false`, `name: headlamp-admin` | The ServiceAccount comes from [`app/rbac.yaml`](app/rbac.yaml). It has no token Secret: the pod gets a projected token, a person mints one. |
 | `persistentVolumeClaim` | `1Gi`, `ReadWriteOnce`, `ceph-block` | Plugin files. No kopiur component, so no backup. |
 | `volumeMounts` `readOnly` | `true` on `/build/plugins` | The init container is the only writer. |
 | `podAnnotations` `reloader.stakater.com/auto` | `"true"` | Restarts the pod when a Secret or ConfigMap it uses changes. |
@@ -87,7 +84,12 @@ kubectl -n flux-system get pods -l app.kubernetes.io/name=headlamp -o wide
 kubectl -n flux-system get securitypolicy headlamp-auth -o jsonpath='{.status}'
 kubectl -n flux-system get pocketidoidcclient headlamp
 kubectl -n flux-system get pvc headlamp
-kubectl -n flux-system get pushsecret headlamp-admin
+```
+
+Sign in to Headlamp with a token that expires. This needs the admin kubeconfig:
+
+```bash
+kubectl -n flux-system create token headlamp-admin --duration=1h
 ```
 
 ## Invariants
@@ -97,6 +99,15 @@ kubectl -n flux-system get pushsecret headlamp-admin
 - **A policy that fails to translate** (for example, the operator has not written `headlamp-oidc-credentials` yet)
   makes the route answer 500. A policy whose `targetRef` matches no route leaves that route open.
 - **Deleting `PocketIDOIDCClient` `headlamp` deletes the client in Pocket ID.**
-- The ServiceAccount is `cluster-admin`. Anyone who holds the token holds the cluster.
+- The ServiceAccount is `cluster-admin`. Anyone who holds a valid token of it holds the cluster.
+- **Never add a `kubernetes.io/service-account-token` Secret for `headlamp-admin`, and never push a token to
+  1Password.** Such a token does not expire.
+
+## Known gaps
+
+- **Sign-in needs the admin kubeconfig.** Until Headlamp signs people in with Pocket ID itself, only someone who
+  can run `kubectl create token` can use the dashboard.
+- **The pod still runs as `cluster-admin`.** Its projected ServiceAccount token is short-lived and rotated, but
+  whoever can exec into the pod can read it.
 
 Upstream: [Headlamp docs](https://headlamp.dev/docs/) • [Flux plugin](https://github.com/headlamp-k8s/plugins)
