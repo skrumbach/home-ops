@@ -98,7 +98,8 @@ flowchart LR
 | `osd_max_scrubs`, `osd_scrub_begin_hour`, `osd_scrub_end_hour` | `1`, `1`, `7` | One scrub per OSD, only between 01:00 and 07:00. |
 | `bluestore_slow_ops_warn_threshold`, `_lifetime` | `5`, `3600` | Threshold 5 is Ceph's own non-default and still trips on a real stall. A one-hour lifetime stops one stall latching `HEALTH_WARN` for a day and blocking the reboot gate. |
 | `osdMaxUpdatesInParallel` | `1` | Under `storage`, not the spec root. The CRD default is 20. |
-| `mds_cache_memory_limit` and MDS limit | 8 GiB, 10Gi | The pod limit stays above the cache limit plus headroom. |
+| MDS `resources.limits.memory` | 10Gi | Rook sets each daemon's `mds_cache_memory_limit` to half the limit (5 GiB live) and overrides a `cephConfig` value for it, so the limit is the only lever. |
+| `osd_mclock_override_recovery_settings`, `osd_max_backfills`, `osd_recovery_max_active`, `osd_recovery_sleep_ssd` | `true`, `1`, `3`, `0.05` | mClock ignores the recovery limits unless the override is `true`. Without it the `3` here does nothing. |
 | `placement.all.tolerations` | `home-operations.com/dedicated`, `tuppr.home-operations.com/outdated`, both `PreferNoSchedule` | Rook drops a node with any untolerated taint, `PreferNoSchedule` included, so tuppr's taint would skip every OSD update. `all` covers mon, osd and mgr, not MDS or RGW. |
 | `mon` and `logcollector` resources | requests equal limits | Guaranteed QoS, so the Talos OOMController skips them. The manifest says not to copy this onto MDS. |
 | `compression_mode` on pools | `none`; StorageClass `ceph-block` says `aggressive` and `zstd` | Media and RBD never hit the ratio, and zstd added write latency on these drives. The class parameters are immutable and only tag new images, so the pool's `none` governs. |
@@ -192,7 +193,9 @@ The rules are in [`cluster/prometheusrule.yaml`](cluster/prometheusrule.yaml).
   - **Removing the mute waits on** every node running Linux 7.0 or newer, plus a separate reviewed CSI key change
     in Git, with `keyGeneration` only going up. Until then the two `mon_auth_*` options stay as they are.
   - **Owner:** not recorded. To be filled in by the cluster owner.
-  - **Not verified:** who set the mute, whether it has a time limit, and which 5 client entities hold insecure
-    keys (`ceph auth ls` needs the admin kubeconfig).
+  - **Checked 2026-12-13 with the admin kubeconfig:** the mutes are sticky and carry no expiry. The 5 entities with
+    `aes` keys are `client.csi-cephfs-node.1`, `client.csi-cephfs-provisioner.1`, `client.csi-rbd-node.1`,
+    `client.csi-rbd-provisioner.1` and `client.rbd-mirror-peer`. The last one is not CSI and nothing here mirrors RBD.
+  - **Not verified:** who set the mute.
 
 Upstream: [Rook docs](https://rook.io/docs/rook/latest-release/), [Ceph docs](https://docs.ceph.com/)
