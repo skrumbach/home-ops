@@ -53,8 +53,8 @@ flowchart LR
 1. Flux applies Kustomization `embedding-gpu`. Its health check is the Deployment, not the HelmRelease, because a
    HelmRelease check stays Ready through a crashloop. `wait` stays false so the list is consulted.
 2. On first start llama.cpp downloads the GGUF into `/models`. The startup probe polls `/health` for up to 10 minutes
-   (40 failures at 15 s). The claim is re-downloadable and not backed up; without it every start fetches the model
-   again.
+   (40 failures at 15 s). The claim is on talos-3's install NVMe (`openebs-hostpath`, like `ai/vllm`), re-downloadable
+   and not backed up; without it every start fetches the model again.
 3. The server runs with last-token pooling, one slot and a context of 3072 tokens: one input may use all of it (it was two slots and 2048, about 1000 per input).
 4. LiteLLM forwards `embedding-local` calls here. It caps the rate (60 requests per minute for every key together),
    the in-flight count (8) and the per-attempt timeout (5 s), and returns 429 at once instead of queueing.
