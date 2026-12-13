@@ -1,6 +1,6 @@
 ---
 # yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/litellm.home-operations.com/litellmmodel_v1alpha1.json
-# Household-metered route, used by ai/hindsight for its memory LLM calls. The natural name is the Max-subscription
+# Household-metered route, no longer used by ai/hindsight (it moved to chat-local 2026-12-12). The natural name is the Max-subscription
 # pass-through via cliproxyapi. No info.extra prices: the v1.110.1 cost map already prices this id.
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
