@@ -49,29 +49,27 @@ spec:
               - "8080"
               - -ngl
               - "99"
-              # Must pin 2. There is a 56 MiB F16 KV pool; the 0.00 MiB line is only the reserve pass.
-              # The chat "do not pin --parallel" rule does not transfer.
+              # One slot. Knowledge banks (Hindsight 1.3) embed a "window" of up to ~2100 Qwen tokens per text
+              # document (media.TEXT_WINDOW_TOKENS = 2048, a constant) and more on code, which a 2-slot 2048 pool
+              # (~1000 per input) refused with HTTP 400/500 on 2026-12-12. A single slot gives one input the whole
+              # context; the work is sequential anyway (--no-cont-batching) and LiteLLM caps embedding-local at 8
+              # in flight. Pinned, because the chat rule "do not pin --parallel" does not transfer.
               - --parallel
-              - "2"
-              # Required with --parallel. Without it n_ctx_slot halves to 256.
+              - "1"
               - --kv-unified
               # 0. The embedding cache is write-only, and absence restores the silent 8192 MiB default.
               # A memory limit cannot stop that. Do not copy chat's 4096.
               - --cache-ram
               - "0"
-              # One triple, 2048. The kv-unified pool is shared by both slots, so it must hold two inputs at once:
-              # at 512 any pair over 256 tokens each failed with HTTP 500 "Context size has been exceeded"
-              # (193 decode failures in the retained log). 2048 serves inputs up to ~1000 tokens in parallel.
-              # Do not go to 4096: on the iGPU twin it lost the device (UR_RESULT_ERROR_DEVICE_LOST) on a
-              # ~3400-token input. Cost on the B70: about +235 MiB of KV (56 MiB at 512) plus the compute buffer;
-              # 5000 MiB were free with the Qwen3.8 chat loaded, 3.4 GiB with the Qwen4 one (2026-12-09), so a
-              # chat restart still keeps its room.
+              # One triple, 3072. Was 2048 with two slots. 4096 lost the device on the iGPU twin on a ~3400-token
+              # input, so 3072 stays under that; the B70 was never run above 2048 before 2026-12-13. Measured before
+              # and after on the B70 (VRAM, latency by size, vectors against the 2048 build): see the PR.
               - --ctx-size
-              - "2048"
+              - "3072"
               - -b
-              - "2048"
+              - "3072"
               - -ub
-              - "2048"
+              - "3072"
               # --timeout 30 replaces the image default of 3600 but is only a socket timeout: it does not
               # bound a queued request (live: 28-31 s, all 200). Load is capped at LiteLLM on the embedding-local
               # model.
