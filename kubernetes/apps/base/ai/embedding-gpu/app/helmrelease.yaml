@@ -144,11 +144,16 @@ spec:
             port: 8080
 
     persistence:
-      # Re-downloadable GGUF. Not backed up. Without the claim every start re-fetches it.
+      # Re-downloadable GGUF (about 1.2 GB). Not backed up. Without the claim every start re-fetches it.
       models:
+        # Was suffix-less on ceph-block (claim embedding-gpu-models). A claim's storageClass cannot change, so this
+        # claim is new and Helm prunes the old one: the GGUF is downloaded once more.
+        suffix: models-nvme
         type: persistentVolumeClaim
         accessMode: ReadWriteOnce
-        storageClass: ceph-block
+        # talos-3's install NVMe, like ai/vllm: the pod can only land on talos-3 (the B70), and a restart no longer
+        # waits for an RBD detach and attach or depends on Ceph being healthy. hostpath does not enforce the size.
+        storageClass: openebs-hostpath
         size: 5Gi
         advancedMounts:
           embedding-gpu:
