@@ -1,55 +1,9 @@
 ---
 # yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/litellm.home-operations.com/litellmvirtualkey_v1alpha1.json
-# ai/hindsight's metered key. INVARIANT: only the three claude-*-5-5-metered routes (household-metered
-# ANTHROPIC_API_KEY, so maxBudget is the real cap): Haiku for retain and consolidation, Sonnet for the page
-# refresh, Opus for interactive reflect (per-operation models in hindsight/app/helmrelease.yaml). LiteLLM checks a key's budget at auth, before the model is picked, so an exhausted
-# key rejects every model on it: the free models live on the budgetless hindsight-local key instead.
-apiVersion: litellm.home-operations.com/v1alpha1
-kind: LiteLLMVirtualKey
-metadata:
-  name: hindsight
-spec:
-  proxyRef: litellm
-  keyAlias: hindsight
-  secretName: litellm-key-hindsight
-  secretKey: key
-  models:
-    - claude-haiku-5-5-metered
-    - claude-opus-5-5-metered
-    - claude-sonnet-5-5-metered
-  # The busiest 6 h of a bank seed (2026-11-21, ~320k in / 215k out) was ~$0.15 at Haiku 5.5 prices; Sonnet is 20x
-  # that and Opus 40x. Sized to share the household's $100 Anthropic allowance; re-check after a week of real use.
-  maxBudget: "40.00"
-  budgetDuration: 30d
-  rpmLimit: 120
-  tpmLimit: 600000
-  metadata:
-    purpose: metered memory LLM calls for the ai/hindsight agent memory
----
-# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/external-secrets.io/pushsecret_v1alpha1.json
-apiVersion: external-secrets.io/v1alpha1
-kind: PushSecret
-metadata:
-  name: litellm-key-hindsight
-spec:
-  refreshInterval: 5m
-  secretStoreRefs:
-    - name: onepassword-automation
-      kind: ClusterSecretStore
-  selector:
-    secret:
-      name: litellm-key-hindsight
-  data:
-    - match:
-        secretKey: key
-        remoteRef:
-          remoteKey: litellm-consumer-hindsight
-          property: key
----
-# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/litellm.home-operations.com/litellmvirtualkey_v1alpha1.json
-# ai/hindsight's free key, budgetless on purpose (billing guard: free models only). chat-local is Hindsight's own
-# failover member, chosen in Hindsight and not by a LiteLLM fallback. embedding-local is the vector space of every
-# stored memory, so never add another embedder (its vectors would rank silently wrong).
+# ai/hindsight's only key, budgetless on purpose (billing guard: free models only). chat-local runs every Hindsight
+# operation (retain, consolidation, pages, reflect, file OCR); there is no cloud fallback. embedding-local is the
+# vector space of every stored memory, so never add another embedder (its vectors would rank silently wrong).
+# The metered `hindsight` key (claude-*-5-5-metered) was removed 2026-12-12 when the Anthropic credit ran out.
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMVirtualKey
 metadata:
@@ -65,7 +19,7 @@ spec:
   rpmLimit: 120
   tpmLimit: 600000
   metadata:
-    purpose: free local memory failover and embeddings for the ai/hindsight agent memory
+    purpose: free local memory LLM and embeddings for the ai/hindsight agent memory
 ---
 # yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/external-secrets.io/pushsecret_v1alpha1.json
 apiVersion: external-secrets.io/v1alpha1

@@ -19,7 +19,7 @@ spec:
       namespace: security
     - name: cloudnative-pg
       namespace: database
-    # litellm owns the key CRs and the PushSecrets that write litellm-consumer-hindsight*; embedding-gpu
+    # litellm owns the key CRs and the PushSecret that writes litellm-consumer-hindsight-local; embedding-gpu
     # serves the embeddings model (alias embedding-local).
     - name: litellm
       namespace: ai
