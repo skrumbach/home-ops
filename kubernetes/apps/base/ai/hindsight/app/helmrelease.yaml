@@ -95,11 +95,14 @@ spec:
               # without a GPU for it. Image, PDF-page and video files are refused (no multimodal embedder in the
               # cluster). Knowledge text shares embedding-local's 60 requests a minute with every other consumer.
               HINDSIGHT_API_KB_EMBEDDINGS_PROVIDER: text
-              # The knowledge text path skips the memory path's input cap, so a passage goes to embedding-local at
-              # whatever size Hindsight cut it. Its token count is an estimate: the default 512 produced a 1,757-token
-              # input on 2026-12-12 and "Context size has been exceeded" (the embedder takes ~1000 per input). 128
-              # leaves a 3x margin plus the file-name title. Raise only after a clean ingest.
-              HINDSIGHT_API_KB_TEXT_PASSAGE_TOKENS: "128"
+              # Knowledge banks are off: this server ingests no file type. Every text document also gets "window"
+              # vectors of up to 2048 tokens (media.TEXT_WINDOW_TOKENS, a constant, not configurable), and
+              # embedding-local takes ~1000 per input (2048 context shared by two slots), so each ingest answered
+              # "Context size has been exceeded" (2026-12-12: 206 of 400 embedding calls 400, 15 500, 53 429) and
+              # the failures also starved the other slot's small inputs. The other embedder, EmbeddingGemma 2 on CPU,
+              # was OOMKilled at 4Gi and 8Gi. Memory retain, recall and reflect do not use knowledge banks. Turn
+              # them back on only with an embedder that takes 2048+ tokens (a GPU one).
+              HINDSIGHT_API_KB_DISABLED_MEDIA_TYPES: document,image,audio,video,text
               # Default pool max is 100 against the shared postgres-18; one pod needs far fewer.
               HINDSIGHT_API_DB_POOL_MIN_SIZE: "2"
               HINDSIGHT_API_DB_POOL_MAX_SIZE: "12"
