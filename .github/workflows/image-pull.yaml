@@ -67,11 +67,15 @@ jobs:
           set -euo pipefail
           BASE="origin/${DEFAULT_BRANCH}"
 
-          # Images this PR adds, as flate reports them.
+          # Images this PR adds, as flate reports them. LiteLLMModel is skipped: its
+          # `model: "openrouter/vendor/name:tee"` (a provider model id with a variant
+          # suffix) reads as a registry image and `talosctl image pull` can never fetch it.
+          # Secret and CustomResourceDefinition stay skipped, as flate's own default.
           flate diff images \
             --path kubernetes/clusters/main \
             --base "${BASE}" \
             --no-progress \
+            --skip-kinds Secret,CustomResourceDefinition,LiteLLMModel \
             --output json > new-images.json
 
           # flate skips bare Docker Hub references (no "/", e.g. `docker:29-dind`),
