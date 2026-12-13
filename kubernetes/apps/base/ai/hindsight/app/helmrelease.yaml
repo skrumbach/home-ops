@@ -63,6 +63,13 @@ spec:
               # Bounds a whole mental-model refresh, queue time included (default 300s). A failed refresh
               # pauses that page's automatic refreshes until one succeeds.
               HINDSIGHT_API_REFLECT_WALL_TIMEOUT: "1200"
+              # Where reflect stops gathering and writes its answer. The default 100000 (o200k tokens, about 113000
+              # Qwen tokens) is above a chat-local slot: --ctx-size 262144 over 4 slots is 65536 each, and slot peaks
+              # reach 65229. A long reflect filled the slot mid-generation and llama.cpp ended it with finish_reason
+              # "length", which Hindsight raises as OutputTooLongError (iteration 5-9, scope reflect_tool_call).
+              # 40000 o200k is about 45000 Qwen tokens, leaving ~20000 for the answer and the tool schemas the count
+              # omits. Re-derive it if the slot count or --ctx-size changes.
+              HINDSIGHT_API_REFLECT_MAX_CONTEXT_TOKENS: "40000"
               # Images inside uploaded files (scans, embedded pictures): markitdown transcribes them through
               # chat-local's vision. Its own client, so it is outside the cap above and runs only on file uploads.
               HINDSIGHT_API_FILE_PARSER_MARKITDOWN_OCR_ENABLED: "true"
