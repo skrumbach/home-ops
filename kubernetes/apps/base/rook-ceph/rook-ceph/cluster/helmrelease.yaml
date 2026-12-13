@@ -53,6 +53,11 @@ spec:
           # 10 GiB is the BlueStore cache target, not OSD RSS. Do not cut the 12Gi request to match it.
           osd_memory_target: "10737418240" # 10 GiB
           osd_recovery_max_active: "3" # Don't overwhelm homelab hardware
+          # mClock ignores the three recovery limits unless the override is on. These match the live values, set by hand on
+          # 2026-06-17 and missing from Git until now. Without the override, osd_recovery_max_active above does nothing.
+          osd_mclock_override_recovery_settings: "true"
+          osd_max_backfills: "1"
+          osd_recovery_sleep_ssd: "0.05"
           # One scrub per OSD, window 01:00-07:00.
           osd_max_scrubs: "1"
           osd_scrub_begin_hour: "1"
@@ -77,10 +82,6 @@ spec:
           osd_mclock_max_capacity_iops_ssd: "7000" # Lexar NM790 4TB (DRAM-less HMB)
         "osd.5":
           osd_mclock_max_capacity_iops_ssd: "7000" # Lexar NM790 4TB (DRAM-less HMB)
-
-        mds:
-          # Kept below the 10Gi MDS pod limit.
-          mds_cache_memory_limit: "8589934592" # 8 GiB
 
         client.rgw:
           # Explicitly set realm to prevent orphan default zone/zonegroup creation
@@ -178,6 +179,13 @@ spec:
             memory: 128Mi
           limits:
             memory: 256Mi
+        # osd-prepare runs on every node at each full CephCluster reconcile (operator restart, spec edit, Rook bump).
+        # The chart default of 500m at system-node-critical preempted ai/embedding-gpu on talos-3 (99% CPU requested).
+        # The job is a ~10 s burst. No limit: the chart warns a memory limit can OOM-kill it mid-prepare.
+        prepareosd:
+          requests:
+            cpu: 50m
+            memory: 50Mi
       storage:
         useAllNodes: false
         useAllDevices: false
@@ -223,8 +231,7 @@ spec:
           failureDomain: host
           replicated:
             size: 3
-          # Compression stays off.
-          compressionMode: none
+          # Compression stays off. The deprecated top-level compressionMode is gone; parameters.compression_mode sets it.
           parameters:
             compression_mode: none
             # bulk lets the autoscaler grow PGs. Do not hand-set pg_num.
@@ -281,18 +288,17 @@ spec:
             placement:
               # Preferred anti-affinity only. Required would leave standby-replay unschedulable during a drain.
               # MDS has no talos-3 toleration. Do not add a NotIn deny-list.
+              # Selects all four MDS pods. Ranks float between daemons, so naming a and b only spread two of them,
+              # and a drain left 2/2/0 (both actives on talos-1, both standby-replays on talos-3). If a drain skews it
+              # again, restart one standby once; the descheduler skips these system-critical pods.
               podAntiAffinity:
                 preferredDuringSchedulingIgnoredDuringExecution:
                   - weight: 100
                     podAffinityTerm:
                       topologyKey: kubernetes.io/hostname
                       labelSelector:
-                        matchExpressions:
-                          - key: mds
-                            operator: In
-                            values:
-                              - ceph-filesystem-a
-                              - ceph-filesystem-b
+                        matchLabels:
+                          rook_file_system: *cephFileSystemName
               # Honor ignores PreferNoSchedule. Kept so a future hard taint cannot make DoNotSchedule refuse every node.
               topologySpreadConstraints:
                 - maxSkew: 1
@@ -308,7 +314,7 @@ spec:
                 cpu: 500m
                 memory: 1Gi
               limits:
-                memory: 10Gi # > mds_cache_memory_limit (8Gi) + headroom
+                memory: 10Gi # Rook sets each daemon's mds_cache_memory_limit to half of this (5 GiB) and ignores cephConfig for it
 
         storageClass:
           enabled: true
