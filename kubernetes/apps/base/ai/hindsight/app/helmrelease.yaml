@@ -57,8 +57,9 @@ spec:
               # One process-wide cap across every operation (_global_llm_semaphore). chat-local has 4 llama.cpp
               # slots shared with Hermes chat; 3 here leaves one free for an interactive turn.
               HINDSIGHT_API_LLM_MAX_CONCURRENT: "3"
-              # Local calls queue behind other chat-local consumers and a reflect can run long.
-              HINDSIGHT_API_LLM_TIMEOUT: "600"
+              # Queue time counts: with 3 slots at ~25 t/s each, a call waited 660-760s behind an 8k-token
+              # consolidation and 600 timed out and retried. Re-check the backlog before lowering it.
+              HINDSIGHT_API_LLM_TIMEOUT: "1800"
               # Bounds a whole mental-model refresh, queue time included (default 300s). A failed refresh
               # pauses that page's automatic refreshes until one succeeds.
               HINDSIGHT_API_REFLECT_WALL_TIMEOUT: "1200"
@@ -94,6 +95,11 @@ spec:
               # without a GPU for it. Image, PDF-page and video files are refused (no multimodal embedder in the
               # cluster). Knowledge text shares embedding-local's 60 requests a minute with every other consumer.
               HINDSIGHT_API_KB_EMBEDDINGS_PROVIDER: text
+              # The knowledge text path skips the memory path's input cap, so a passage goes to embedding-local at
+              # whatever size Hindsight cut it. Its token count is an estimate: the default 512 produced a 1,757-token
+              # input on 2026-12-12 and "Context size has been exceeded" (the embedder takes ~1000 per input). 128
+              # leaves a 3x margin plus the file-name title. Raise only after a clean ingest.
+              HINDSIGHT_API_KB_TEXT_PASSAGE_TOKENS: "128"
               # Default pool max is 100 against the shared postgres-18; one pod needs far fewer.
               HINDSIGHT_API_DB_POOL_MIN_SIZE: "2"
               HINDSIGHT_API_DB_POOL_MAX_SIZE: "12"
