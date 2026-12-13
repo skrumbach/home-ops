@@ -25,7 +25,11 @@ spec:
       # Stays off. No pod carries app=csi-metrics, and the Driver CRD has no metrics field.
       serviceMonitor:
         enabled: false
-    enableDiscoveryDaemon: true
+    # Off. The CephCluster lists every OSD device by /dev/disk/by-id with useAllDevices: false, so nothing reads the
+    # local-device-* ConfigMaps. With it on, each hourly scan reported a "device change" (talos-2 at :34, talos-1 at
+    # :42), the hot-plug watcher ran a full reconcile, and the recreated osd-prepare pods (system-node-critical,
+    # 500m) preempted ai/embedding-gpu on talos-3, which has 99% of its CPU requested.
+    enableDiscoveryDaemon: false
     image:
       repository: ghcr.io/rook/ceph
     monitoring:
@@ -37,9 +41,3 @@ spec:
         cpu: 300m
       limits:
         memory: 1Gi
-    # Discover DaemonSet toleration. PreferNoSchedule makes it hygiene for a future hard taint.
-    discover:
-      tolerations:
-        - key: home-operations.com/dedicated
-          operator: Exists
-          effect: PreferNoSchedule
