@@ -125,6 +125,13 @@ spec:
                     secretKeyRef:
                       name: grafana-admin-secret
                       key: admin-password
+                # Grafana 13 will not start with the default [rendering]renderer_token. The renderer
+                # (renderer/deployment.yaml) reads the same Secret as AUTH_TOKEN.
+                - name: GF_RENDERING_RENDERER_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: grafana-renderer-secret
+                      key: RENDERER_TOKEN
               envFrom:
                 - secretRef:
                     name: grafana-oidc-client
