@@ -33,7 +33,7 @@ spec:
           seed:
             image: &image
               repository: docker.io/eceasy/cli-proxy-api
-              tag: v8.1.25@sha256:986a2179688b868a63b9d064fa8c97aa65805fc4ae1aaa5dec3d9ee92b447e50
+              tag: v8.1.26@sha256:9e4f9b78e05b7fc5be3b6d2776f8d7b3143aafd46f590279b2728281bc9e564f
             command: ["/bin/sh", "-c"]
             args:
               - |
