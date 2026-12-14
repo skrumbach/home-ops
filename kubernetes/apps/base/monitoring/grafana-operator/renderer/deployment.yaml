@@ -27,6 +27,12 @@ spec:
               value: "8081"
             - name: HTTP_HOST
               value: "0.0.0.0"
+            # Grafana sends the same token as [rendering]renderer_token (instance/grafana.yaml).
+            - name: AUTH_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: grafana-renderer-secret
+                  key: RENDERER_TOKEN
             # Chromium writes its profile and cache under /tmp, the only writable path.
             - name: XDG_CACHE_HOME
               value: /tmp/.chromium
