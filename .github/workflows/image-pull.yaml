@@ -19,7 +19,7 @@ permissions:
 env:
   # Keep in step with the action pin on the `uses:` line and with ci.yaml.
   # renovate: datasource=github-releases depName=home-operations/flate
-  FLATE_VERSION: 0.7.3
+  FLATE_VERSION: 0.8.2
 
 jobs:
   filter:
@@ -54,7 +54,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup flate
-        uses: home-operations/flate/action@bbb6ebc344da051752dbdb1b413860ceffcfb63d # v0.7.3
+        uses: home-operations/flate/action@618e44b5785f81a16f64217f0323f0934d638580 # v0.8.2
         with:
           version: ${{ env.FLATE_VERSION }}
           base: ""
