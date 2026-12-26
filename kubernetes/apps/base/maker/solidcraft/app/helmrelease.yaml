@@ -26,7 +26,7 @@ spec:
               repository: ghcr.io/mirceanton/solidcraft-web
               # 0.48.0 renders a white page: the wasm panics at startup with "time not implemented on this
               # platform" (reproduced locally, WebGPU present). 0.47.0 renders. Unpin when a release fixes it.
-              tag: 0.63.0@sha256:bc085ea8bc804603b8afd03b55152ff71a57f18632fc5ae6010b501eaec03d33
+              tag: 0.73.0@sha256:a25c680071df26664be5dbc091ba6b6463edc0751bd054fb9a96a7c5ab000e2b
             probes:
               liveness:
                 enabled: true
