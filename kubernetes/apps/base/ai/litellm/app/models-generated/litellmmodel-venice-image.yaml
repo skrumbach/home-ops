@@ -720,6 +720,29 @@ spec:
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
 metadata:
+  name: venice-image-muse-image-2
+spec:
+  modelName: venice-image/muse-image-2
+  proxyRef: litellm
+  params:
+    model: openai/muse-image-2
+    apiBase: https://api.venice.ai/api/v1
+    apiKey: os.environ/VENICE_API_KEY
+    additional:
+      drop_params: true
+      max_retries: 0
+      timeout: 300
+  info:
+    mode: image_generation
+    extra:
+      output_cost_per_image: 0.02
+      supported_endpoints:
+        - /v1/images/generations
+      enforce_supported_endpoints: true
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
   name: venice-image-nano-banana-2
 spec:
   modelName: venice-image/nano-banana-2
