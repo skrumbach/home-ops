@@ -51,12 +51,12 @@ spec:
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
 metadata:
-  name: venice-tts-tts-gemini-3-1-flash
+  name: venice-tts-tts-gemini-3-8-flash
 spec:
-  modelName: venice-tts/tts-gemini-3-1-flash
+  modelName: venice-tts/tts-gemini-3-8-flash
   proxyRef: litellm
   params:
-    model: openai/tts-gemini-3-1-flash
+    model: openai/tts-gemini-3-8-flash
     apiBase: https://api.venice.ai/api/v1
     apiKey: os.environ/VENICE_API_KEY
     additional:
@@ -65,7 +65,7 @@ spec:
   info:
     mode: audio_speech
     extra:
-      input_cost_per_character: 0.0001875
+      input_cost_per_character: 0.00005625
       supported_endpoints:
         - /v1/audio/speech
       enforce_supported_endpoints: true
