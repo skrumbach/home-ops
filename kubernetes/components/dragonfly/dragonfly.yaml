@@ -6,7 +6,7 @@ metadata:
   name: ${APP}-dragonfly
 spec:
   # renovate: datasource=docker depName=ghcr.io/dragonflydb/dragonfly
-  image: ghcr.io/dragonflydb/dragonfly:v2.2.0@sha256:563b19c32763003629516770f6123fbd04b18eaa4946d24f51394a9239652dfa
+  image: ghcr.io/dragonflydb/dragonfly:v2.2.3@sha256:1f5c74618ca66f2ea4fe132ea3e4921ca704ac21b85f917cb5488924b948bafc
   replicas: 2
   args:
     # 256 MiB floor per proactor thread, so 2 threads need at least 512Mi.
