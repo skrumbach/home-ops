@@ -116,7 +116,7 @@ spec:
     matchLabels:
       dashboards: grafana
   folderRef: platform
-  url: https://raw.githubusercontent.com/controlplaneio-fluxcd/flux-operator/cb3cc0de38df84c359d24f6a6663d515c42b3f57/config/monitoring/dashboards/flux-performance.json
+  url: https://raw.githubusercontent.com/controlplaneio-fluxcd/flux-operator/469892fcb3d487f8593bcd2f99802d8993e773ab/config/monitoring/dashboards/flux-performance.json
 ---
 # yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/grafana.integreatly.org/grafanadashboard_v1beta1.json
 apiVersion: grafana.integreatly.org/v1beta1
@@ -128,7 +128,7 @@ spec:
     matchLabels:
       dashboards: grafana
   folderRef: platform
-  url: https://raw.githubusercontent.com/controlplaneio-fluxcd/flux-operator/cb3cc0de38df84c359d24f6a6663d515c42b3f57/config/monitoring/dashboards/flux-k8s-api-performance.json
+  url: https://raw.githubusercontent.com/controlplaneio-fluxcd/flux-operator/469892fcb3d487f8593bcd2f99802d8993e773ab/config/monitoring/dashboards/flux-k8s-api-performance.json
 ---
 # yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/grafana.integreatly.org/grafanadashboard_v1beta1.json
 apiVersion: grafana.integreatly.org/v1beta1
@@ -164,7 +164,7 @@ spec:
     matchLabels:
       dashboards: grafana
   folderRef: platform
-  url: https://raw.githubusercontent.com/kedacore/keda/48cd1105b579723c637d6ee6e0f245634541bedc/config/grafana/keda-dashboard.json
+  url: https://raw.githubusercontent.com/kedacore/keda/206fe015fa88a7bacaa3278e71e7edde0406a6dd/config/grafana/keda-dashboard.json
 ---
 # yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/grafana.integreatly.org/grafanadashboard_v1beta1.json
 apiVersion: grafana.integreatly.org/v1beta1
