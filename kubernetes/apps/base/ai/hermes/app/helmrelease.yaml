@@ -260,7 +260,7 @@ spec:
           webui:
             image:
               repository: ghcr.io/nesquena/hermes-webui
-              tag: 0.52.801@sha256:a54d0567f103ab8f8701a5f37bce3a0f7a8346d850fb699b5523ed4b6941297a
+              tag: 0.52.808@sha256:ffb8a0e6a3c9c7d5897b347ad80c7b0c8ccba53c925ca6476d4e53fb2a892365
             env:
               TZ: ${CONFIG_TIMEZONE}
               WANTED_UID: "10000"
