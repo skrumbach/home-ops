@@ -513,52 +513,6 @@ spec:
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
 metadata:
-  name: venice-image-luma-uni-1
-spec:
-  modelName: venice-image/luma-uni-1
-  proxyRef: litellm
-  params:
-    model: openai/luma-uni-1
-    apiBase: https://api.venice.ai/api/v1
-    apiKey: os.environ/VENICE_API_KEY
-    additional:
-      drop_params: true
-      max_retries: 0
-      timeout: 300
-  info:
-    mode: image_generation
-    extra:
-      output_cost_per_image: 0.05
-      supported_endpoints:
-        - /v1/images/generations
-      enforce_supported_endpoints: true
----
-apiVersion: litellm.home-operations.com/v1alpha1
-kind: LiteLLMModel
-metadata:
-  name: venice-image-luma-uni-1-max
-spec:
-  modelName: venice-image/luma-uni-1-max
-  proxyRef: litellm
-  params:
-    model: openai/luma-uni-1-max
-    apiBase: https://api.venice.ai/api/v1
-    apiKey: os.environ/VENICE_API_KEY
-    additional:
-      drop_params: true
-      max_retries: 0
-      timeout: 300
-  info:
-    mode: image_generation
-    extra:
-      output_cost_per_image: 0.12
-      supported_endpoints:
-        - /v1/images/generations
-      enforce_supported_endpoints: true
----
-apiVersion: litellm.home-operations.com/v1alpha1
-kind: LiteLLMModel
-metadata:
   name: venice-image-lustify-sdxl
 spec:
   modelName: venice-image/lustify-sdxl
@@ -703,6 +657,29 @@ spec:
   proxyRef: litellm
   params:
     model: openai/muse-image
+    apiBase: https://api.venice.ai/api/v1
+    apiKey: os.environ/VENICE_API_KEY
+    additional:
+      drop_params: true
+      max_retries: 0
+      timeout: 300
+  info:
+    mode: image_generation
+    extra:
+      output_cost_per_image: 0.02
+      supported_endpoints:
+        - /v1/images/generations
+      enforce_supported_endpoints: true
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: venice-image-muse-image-2
+spec:
+  modelName: venice-image/muse-image-2
+  proxyRef: litellm
+  params:
+    model: openai/muse-image-2
     apiBase: https://api.venice.ai/api/v1
     apiKey: os.environ/VENICE_API_KEY
     additional:
@@ -966,6 +943,29 @@ spec:
     mode: image_generation
     extra:
       output_cost_per_image: 0.04
+      supported_endpoints:
+        - /v1/images/generations
+      enforce_supported_endpoints: true
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: venice-image-qwen-image-3-5
+spec:
+  modelName: venice-image/qwen-image-3-5
+  proxyRef: litellm
+  params:
+    model: openai/qwen-image-3-5
+    apiBase: https://api.venice.ai/api/v1
+    apiKey: os.environ/VENICE_API_KEY
+    additional:
+      drop_params: true
+      max_retries: 0
+      timeout: 300
+  info:
+    mode: image_generation
+    extra:
+      output_cost_per_image: 0.03
       supported_endpoints:
         - /v1/images/generations
       enforce_supported_endpoints: true
