@@ -164,9 +164,9 @@ spec:
     maxOutputTokens: 131072
     supportsFunctionCalling: true
     extra:
-      input_cost_per_token: 0.0000006375
-      output_cost_per_token: 0.0000019875
-      cache_read_input_token_cost: 0.00000002135625
+      input_cost_per_token: 0.0000016
+      output_cost_per_token: 0.00000505
+      cache_read_input_token_cost: 0.0000000544
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -597,6 +597,29 @@ spec:
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
 metadata:
+  name: openrouter-anthropic-claude-opus-5.6
+spec:
+  modelName: openrouter/anthropic/claude-opus-5.6
+  proxyRef: litellm
+  params:
+    model: openrouter/anthropic/claude-opus-5.6
+    apiKey: os.environ/OPENROUTER_API_KEY
+  info:
+    mode: chat
+    maxInputTokens: 1000000
+    maxOutputTokens: 128000
+    supportsFunctionCalling: true
+    supportsVision: true
+    extra:
+      input_cost_per_token: 0.000004
+      output_cost_per_token: 0.00002
+      cache_read_input_token_cost: 0.0000002
+      cache_creation_input_token_cost: 0.000005
+      supports_reasoning: true
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
   name: openrouter-anthropic-claude-sonnet-4.5
 spec:
   modelName: openrouter/anthropic/claude-sonnet-4.5
@@ -672,6 +695,29 @@ spec:
   proxyRef: litellm
   params:
     model: openrouter/anthropic/claude-sonnet-5.5
+    apiKey: os.environ/OPENROUTER_API_KEY
+  info:
+    mode: chat
+    maxInputTokens: 1000000
+    maxOutputTokens: 128000
+    supportsFunctionCalling: true
+    supportsVision: true
+    extra:
+      input_cost_per_token: 0.000002
+      output_cost_per_token: 0.00001
+      cache_read_input_token_cost: 0.0000001
+      cache_creation_input_token_cost: 0.0000025
+      supports_reasoning: true
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: openrouter-anthropic-claude-sonnet-5.6
+spec:
+  modelName: openrouter/anthropic/claude-sonnet-5.6
+  proxyRef: litellm
+  params:
+    model: openrouter/anthropic/claude-sonnet-5.6
     apiKey: os.environ/OPENROUTER_API_KEY
   info:
     mode: chat
@@ -826,8 +872,8 @@ spec:
     maxInputTokens: 128000
     maxOutputTokens: 8192
     extra:
-      input_cost_per_token: 0.0000002
-      output_cost_per_token: 0.0000009
+      input_cost_per_token: 0.0000001
+      output_cost_per_token: 0.00000045
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
@@ -940,11 +986,11 @@ spec:
   info:
     mode: chat
     maxInputTokens: 163840
-    maxOutputTokens: 16384
+    maxOutputTokens: 16000
     supportsFunctionCalling: true
     extra:
-      input_cost_per_token: 0.00000032
-      output_cost_per_token: 0.00000089
+      input_cost_per_token: 0.0000002574
+      output_cost_per_token: 0.0000010287
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
@@ -1040,12 +1086,12 @@ spec:
   info:
     mode: chat
     maxInputTokens: 163840
-    maxOutputTokens: 65536
+    maxOutputTokens: 147456
     supportsFunctionCalling: true
     extra:
-      input_cost_per_token: 0.00000028
-      output_cost_per_token: 0.00000042
-      cache_read_input_token_cost: 0.000000028
+      input_cost_per_token: 0.00000026
+      output_cost_per_token: 0.00000038
+      cache_read_input_token_cost: 0.00000013
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -1066,6 +1112,27 @@ spec:
     extra:
       input_cost_per_token: 0.00000027
       output_cost_per_token: 0.00000041
+      supports_reasoning: true
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: openrouter-deepseek-deepseek-v3.2-tee
+spec:
+  modelName: "openrouter/deepseek/deepseek-v3.2:tee"
+  proxyRef: litellm
+  params:
+    model: "openrouter/deepseek/deepseek-v3.2:tee"
+    apiKey: os.environ/OPENROUTER_API_KEY
+  info:
+    mode: chat
+    maxInputTokens: 163840
+    maxOutputTokens: 65536
+    supportsFunctionCalling: true
+    extra:
+      input_cost_per_token: 0.00000142
+      output_cost_per_token: 0.0000047
+      cache_read_input_token_cost: 0.0000002982
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -1129,7 +1196,7 @@ spec:
     extra:
       input_cost_per_token: 0.0000002156
       output_cost_per_token: 0.0000006468
-      cache_read_input_token_cost: 0.00000000686
+      cache_read_input_token_cost: 0.0000000069
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -1145,12 +1212,12 @@ spec:
   info:
     mode: chat
     maxInputTokens: 1048576
-    maxOutputTokens: 393216
+    maxOutputTokens: 943718
     supportsFunctionCalling: true
     extra:
-      input_cost_per_token: 0.00000089
-      output_cost_per_token: 0.0000015069
-      cache_read_input_token_cost: 0.0000002
+      input_cost_per_token: 0.0000013
+      output_cost_per_token: 0.0000026
+      cache_read_input_token_cost: 0.0000001
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -1169,9 +1236,9 @@ spec:
     maxOutputTokens: 393216
     supportsFunctionCalling: true
     extra:
-      input_cost_per_token: 0.00000055
-      output_cost_per_token: 0.000002
-      cache_read_input_token_cost: 0.0000003
+      input_cost_per_token: 0.00000132
+      output_cost_per_token: 0.00000396
+      cache_read_input_token_cost: 0.000000044
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -1187,13 +1254,13 @@ spec:
   info:
     mode: chat
     maxInputTokens: 1048576
-    maxOutputTokens: 393216
+    maxOutputTokens: 943718
     supportsFunctionCalling: true
     supportsVision: true
     extra:
-      input_cost_per_token: 0.00000014
-      output_cost_per_token: 0.00000042
-      cache_read_input_token_cost: 0.0000000042
+      input_cost_per_token: 0.00000013
+      output_cost_per_token: 0.00000059
+      cache_read_input_token_cost: 0.000000002
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -1209,13 +1276,13 @@ spec:
   info:
     mode: chat
     maxInputTokens: 1048576
-    maxOutputTokens: 393216
+    maxOutputTokens: 943718
     supportsFunctionCalling: true
     supportsVision: true
     extra:
-      input_cost_per_token: 0.00000015
-      output_cost_per_token: 0.0000006
-      cache_read_input_token_cost: 0.000000003
+      input_cost_per_token: 0.00000004
+      output_cost_per_token: 0.0000003
+      cache_read_input_token_cost: 0.0000000111
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -1238,6 +1305,50 @@ spec:
       input_cost_per_token: 0.0000003
       output_cost_per_token: 0.0000012
       cache_read_input_token_cost: 0.000000006
+      supports_reasoning: true
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: openrouter-deepseek-deepseek-v4.1-flash-1214
+spec:
+  modelName: openrouter/deepseek/deepseek-v4.1-flash-1214
+  proxyRef: litellm
+  params:
+    model: openrouter/deepseek/deepseek-v4.1-flash-1214
+    apiKey: os.environ/OPENROUTER_API_KEY
+  info:
+    mode: chat
+    maxInputTokens: 1048576
+    maxOutputTokens: 393216
+    supportsFunctionCalling: true
+    supportsVision: true
+    extra:
+      input_cost_per_token: 0.00000015
+      output_cost_per_token: 0.0000006
+      cache_read_input_token_cost: 0.000000003
+      supports_reasoning: true
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: openrouter-deepseek-deepseek-v4.1-flash-1214-tee
+spec:
+  modelName: "openrouter/deepseek/deepseek-v4.1-flash-1214:tee"
+  proxyRef: litellm
+  params:
+    model: "openrouter/deepseek/deepseek-v4.1-flash-1214:tee"
+    apiKey: os.environ/OPENROUTER_API_KEY
+  info:
+    mode: chat
+    maxInputTokens: 1048576
+    maxOutputTokens: 65536
+    supportsFunctionCalling: true
+    supportsVision: true
+    extra:
+      input_cost_per_token: 0.00000021
+      output_cost_per_token: 0.0000011
+      cache_read_input_token_cost: 0.0000000021
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -1310,29 +1421,6 @@ spec:
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
 metadata:
-  name: openrouter-google-gemini-2.5-pro-preview
-spec:
-  modelName: openrouter/google/gemini-2.5-pro-preview
-  proxyRef: litellm
-  params:
-    model: openrouter/google/gemini-2.5-pro-preview
-    apiKey: os.environ/OPENROUTER_API_KEY
-  info:
-    mode: chat
-    maxInputTokens: 1048576
-    maxOutputTokens: 65536
-    supportsFunctionCalling: true
-    supportsVision: true
-    extra:
-      input_cost_per_token: 0.00000125
-      output_cost_per_token: 0.00001
-      cache_read_input_token_cost: 0.000000125
-      cache_creation_input_token_cost: 0.000000375
-      supports_reasoning: true
----
-apiVersion: litellm.home-operations.com/v1alpha1
-kind: LiteLLMModel
-metadata:
   name: openrouter-google-gemini-3-flash-preview
 spec:
   modelName: openrouter/google/gemini-3-flash-preview
@@ -1362,29 +1450,6 @@ spec:
   proxyRef: litellm
   params:
     model: openrouter/google/gemini-3.1-flash-lite
-    apiKey: os.environ/OPENROUTER_API_KEY
-  info:
-    mode: chat
-    maxInputTokens: 1048576
-    maxOutputTokens: 65536
-    supportsFunctionCalling: true
-    supportsVision: true
-    extra:
-      input_cost_per_token: 0.00000025
-      output_cost_per_token: 0.0000015
-      cache_read_input_token_cost: 0.000000025
-      cache_creation_input_token_cost: 0.0000000833333333333333
-      supports_reasoning: true
----
-apiVersion: litellm.home-operations.com/v1alpha1
-kind: LiteLLMModel
-metadata:
-  name: openrouter-google-gemini-3.1-flash-lite-preview
-spec:
-  modelName: openrouter/google/gemini-3.1-flash-lite-preview
-  proxyRef: litellm
-  params:
-    model: openrouter/google/gemini-3.1-flash-lite-preview
     apiKey: os.environ/OPENROUTER_API_KEY
   info:
     mode: chat
@@ -1508,10 +1573,10 @@ spec:
     supportsFunctionCalling: true
     supportsVision: true
     extra:
-      input_cost_per_token: 0.00000075
-      output_cost_per_token: 0.00000375
-      cache_read_input_token_cost: 0.000000075
-      cache_creation_input_token_cost: 0.0000000416666666666667
+      input_cost_per_token: 0.0000015
+      output_cost_per_token: 0.0000075
+      cache_read_input_token_cost: 0.00000015
+      cache_creation_input_token_cost: 0.0000000833333333333333
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -1531,10 +1596,10 @@ spec:
     supportsFunctionCalling: true
     supportsVision: true
     extra:
-      input_cost_per_token: 0.00000075
-      output_cost_per_token: 0.00000375
-      cache_read_input_token_cost: 0.000000075
-      cache_creation_input_token_cost: 0.0000000416666666666667
+      input_cost_per_token: 0.0000015
+      output_cost_per_token: 0.0000075
+      cache_read_input_token_cost: 0.00000015
+      cache_creation_input_token_cost: 0.0000000833333333333333
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -1554,10 +1619,10 @@ spec:
     supportsFunctionCalling: true
     supportsVision: true
     extra:
-      input_cost_per_token: 0.000000825
-      output_cost_per_token: 0.000004125
-      cache_read_input_token_cost: 0.0000000825
-      cache_creation_input_token_cost: 0.0000000416666666666667
+      input_cost_per_token: 0.00000165
+      output_cost_per_token: 0.00000825
+      cache_read_input_token_cost: 0.000000165
+      cache_creation_input_token_cost: 0.0000000833333333333333
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -1580,7 +1645,6 @@ spec:
       input_cost_per_token: 0.000004
       output_cost_per_token: 0.00002
       cache_read_input_token_cost: 0.0000002
-      cache_creation_input_token_cost: 0.000000375
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -1603,7 +1667,6 @@ spec:
       input_cost_per_token: 0.000004
       output_cost_per_token: 0.00002
       cache_read_input_token_cost: 0.0000002
-      cache_creation_input_token_cost: 0.000000375
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -1626,7 +1689,6 @@ spec:
       input_cost_per_token: 0.0000015
       output_cost_per_token: 0.0000075
       cache_read_input_token_cost: 0.000000075
-      cache_creation_input_token_cost: 0.0000000833333333333333
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -1649,7 +1711,28 @@ spec:
       input_cost_per_token: 0.000003
       output_cost_per_token: 0.000015
       cache_read_input_token_cost: 0.00000015
-      cache_creation_input_token_cost: 0.0000000833333333333333
+      supports_reasoning: true
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: openrouter-google-gemini-helium
+spec:
+  modelName: openrouter/google/gemini-helium
+  proxyRef: litellm
+  params:
+    model: openrouter/google/gemini-helium
+    apiKey: os.environ/OPENROUTER_API_KEY
+  info:
+    mode: chat
+    maxInputTokens: 1048576
+    maxOutputTokens: 65536
+    supportsFunctionCalling: true
+    supportsVision: true
+    extra:
+      input_cost_per_token: 0.0000015
+      output_cost_per_token: 0.0000075
+      cache_read_input_token_cost: 0.000000075
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -1703,12 +1786,13 @@ spec:
   info:
     mode: chat
     maxInputTokens: 131072
-    maxOutputTokens: 16384
+    maxOutputTokens: 117964
     supportsFunctionCalling: true
     supportsVision: true
     extra:
       input_cost_per_token: 0.00000008
-      output_cost_per_token: 0.00000016
+      output_cost_per_token: 0.00000045
+      cache_read_input_token_cost: 0.00000004
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
@@ -1723,11 +1807,12 @@ spec:
   info:
     mode: chat
     maxInputTokens: 131072
-    maxOutputTokens: 16384
+    maxOutputTokens: 117964
     supportsVision: true
     extra:
-      input_cost_per_token: 0.00000005
-      output_cost_per_token: 0.0000001
+      input_cost_per_token: 0.00000004
+      output_cost_per_token: 0.00000005
+      cache_read_input_token_cost: 0.00000002
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
@@ -1746,9 +1831,9 @@ spec:
     supportsFunctionCalling: true
     supportsVision: true
     extra:
-      input_cost_per_token: 0.0000000675
-      output_cost_per_token: 0.0000002025
-      cache_read_input_token_cost: 0.00000003375
+      input_cost_per_token: 0.000000032878
+      output_cost_per_token: 0.000000120553
+      cache_read_input_token_cost: 0.000000009225
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -1764,7 +1849,7 @@ spec:
   info:
     mode: chat
     maxInputTokens: 262144
-    maxOutputTokens: 65536
+    maxOutputTokens: 235929
     supportsFunctionCalling: true
     supportsVision: true
     extra:
@@ -1790,8 +1875,9 @@ spec:
     supportsFunctionCalling: true
     supportsVision: true
     extra:
-      input_cost_per_token: 0.0000002
-      output_cost_per_token: 0.0000004
+      input_cost_per_token: 0.000000083
+      output_cost_per_token: 0.00000014
+      cache_read_input_token_cost: 0.000000042
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -1806,14 +1892,14 @@ spec:
     apiKey: os.environ/OPENROUTER_API_KEY
   info:
     mode: chat
-    maxInputTokens: 131072
+    maxInputTokens: 262144
     maxOutputTokens: 65536
     supportsFunctionCalling: true
     supportsVision: true
     extra:
-      input_cost_per_token: 0.000000096
-      output_cost_per_token: 0.000000296
-      cache_read_input_token_cost: 0.00000005664
+      input_cost_per_token: 0.000000095
+      output_cost_per_token: 0.00000029
+      cache_read_input_token_cost: 0.00000005605
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -1858,49 +1944,6 @@ spec:
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
 metadata:
-  name: openrouter-inclusionai-ling-3.0-flash
-spec:
-  modelName: openrouter/inclusionai/ling-3.0-flash
-  proxyRef: litellm
-  params:
-    model: openrouter/inclusionai/ling-3.0-flash
-    apiKey: os.environ/OPENROUTER_API_KEY
-  info:
-    mode: chat
-    maxInputTokens: 262144
-    maxOutputTokens: 32768
-    supportsFunctionCalling: true
-    extra:
-      input_cost_per_token: 0.000000021
-      output_cost_per_token: 0.000000063
-      cache_read_input_token_cost: 0.0000000042
-      supports_reasoning: true
----
-apiVersion: litellm.home-operations.com/v1alpha1
-kind: LiteLLMModel
-metadata:
-  name: openrouter-inclusionai-ling-3.0-flash-vl
-spec:
-  modelName: openrouter/inclusionai/ling-3.0-flash-vl
-  proxyRef: litellm
-  params:
-    model: openrouter/inclusionai/ling-3.0-flash-vl
-    apiKey: os.environ/OPENROUTER_API_KEY
-  info:
-    mode: chat
-    maxInputTokens: 131072
-    maxOutputTokens: 32768
-    supportsFunctionCalling: true
-    supportsVision: true
-    extra:
-      input_cost_per_token: 0.00000006
-      output_cost_per_token: 0.00000018
-      cache_read_input_token_cost: 0.000000012
-      supports_reasoning: true
----
-apiVersion: litellm.home-operations.com/v1alpha1
-kind: LiteLLMModel
-metadata:
   name: openrouter-inclusionai-ling-3.1-flash
 spec:
   modelName: openrouter/inclusionai/ling-3.1-flash
@@ -1914,9 +1957,9 @@ spec:
     maxOutputTokens: 262144
     supportsFunctionCalling: true
     extra:
-      input_cost_per_token: 0.0000003
-      output_cost_per_token: 0.0000009
-      cache_read_input_token_cost: 0.00000006
+      input_cost_per_token: 0.0000004
+      output_cost_per_token: 0.0000012
+      cache_read_input_token_cost: 0.00000008
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -2022,6 +2065,25 @@ spec:
       input_cost_per_token: 0.00000003
       output_cost_per_token: 0.00000015
       cache_read_input_token_cost: 0.00000003
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: openrouter-juice-juice-1
+spec:
+  modelName: openrouter/juice/juice-1
+  proxyRef: litellm
+  params:
+    model: openrouter/juice/juice-1
+    apiKey: os.environ/OPENROUTER_API_KEY
+  info:
+    mode: chat
+    maxInputTokens: 32000
+    maxOutputTokens: 28800
+    supportsVision: true
+    extra:
+      input_cost_per_token: 0.000004
+      output_cost_per_token: 0.000022
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
@@ -2236,14 +2298,79 @@ spec:
   info:
     mode: chat
     maxInputTokens: 1048576
-    maxOutputTokens: 943718
+    maxOutputTokens: 524288
     supportsFunctionCalling: true
     supportsVision: true
     extra:
       input_cost_per_token: 0.0000001
       output_cost_per_token: 0.0000005
       cache_read_input_token_cost: 0.000000004
-      cache_creation_input_token_cost: 0.000000125
+      supports_reasoning: true
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: openrouter-meta-muse-ember-1.1
+spec:
+  modelName: openrouter/meta/muse-ember-1.1
+  proxyRef: litellm
+  params:
+    model: openrouter/meta/muse-ember-1.1
+    apiKey: os.environ/OPENROUTER_API_KEY
+  info:
+    mode: chat
+    maxInputTokens: 1048576
+    maxOutputTokens: 524288
+    supportsFunctionCalling: true
+    supportsVision: true
+    extra:
+      input_cost_per_token: 0.00000007
+      output_cost_per_token: 0.00000035
+      cache_read_input_token_cost: 0.000000002
+      supports_reasoning: true
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: openrouter-meta-muse-glimmer-1.5
+spec:
+  modelName: openrouter/meta/muse-glimmer-1.5
+  proxyRef: litellm
+  params:
+    model: openrouter/meta/muse-glimmer-1.5
+    apiKey: os.environ/OPENROUTER_API_KEY
+  info:
+    mode: chat
+    maxInputTokens: 1048576
+    maxOutputTokens: 943718
+    supportsFunctionCalling: true
+    supportsVision: true
+    extra:
+      input_cost_per_token: 0.0000003
+      output_cost_per_token: 0.0000012
+      cache_read_input_token_cost: 0.00000004
+      supports_reasoning: true
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: openrouter-meta-muse-glimmer-1.5-tee
+spec:
+  modelName: "openrouter/meta/muse-glimmer-1.5:tee"
+  proxyRef: litellm
+  params:
+    model: "openrouter/meta/muse-glimmer-1.5:tee"
+    apiKey: os.environ/OPENROUTER_API_KEY
+  info:
+    mode: chat
+    maxInputTokens: 1048576
+    maxOutputTokens: 65536
+    supportsFunctionCalling: true
+    supportsVision: true
+    extra:
+      input_cost_per_token: 0.0000003
+      output_cost_per_token: 0.0000012
+      cache_read_input_token_cost: 0.000000039
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -2315,28 +2442,6 @@ spec:
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
 metadata:
-  name: openrouter-meta-muse-spark-1.2-contributor
-spec:
-  modelName: openrouter/meta/muse-spark-1.2-contributor
-  proxyRef: litellm
-  params:
-    model: openrouter/meta/muse-spark-1.2-contributor
-    apiKey: os.environ/OPENROUTER_API_KEY
-  info:
-    mode: chat
-    maxInputTokens: 1048576
-    maxOutputTokens: 943718
-    supportsFunctionCalling: true
-    supportsVision: true
-    extra:
-      input_cost_per_token: 0.0000001
-      output_cost_per_token: 0.0000002
-      cache_read_input_token_cost: 0.000000002
-      supports_reasoning: true
----
-apiVersion: litellm.home-operations.com/v1alpha1
-kind: LiteLLMModel
-metadata:
   name: openrouter-meta-muse-spark-1.3
 spec:
   modelName: openrouter/meta/muse-spark-1.3
@@ -2354,28 +2459,6 @@ spec:
       input_cost_per_token: 0.00000125
       output_cost_per_token: 0.00000425
       cache_read_input_token_cost: 0.00000015
-      supports_reasoning: true
----
-apiVersion: litellm.home-operations.com/v1alpha1
-kind: LiteLLMModel
-metadata:
-  name: openrouter-meta-muse-spark-1.3-contributor
-spec:
-  modelName: openrouter/meta/muse-spark-1.3-contributor
-  proxyRef: litellm
-  params:
-    model: openrouter/meta/muse-spark-1.3-contributor
-    apiKey: os.environ/OPENROUTER_API_KEY
-  info:
-    mode: chat
-    maxInputTokens: 1048576
-    maxOutputTokens: 943718
-    supportsFunctionCalling: true
-    supportsVision: true
-    extra:
-      input_cost_per_token: 0.0000001
-      output_cost_per_token: 0.0000002
-      cache_read_input_token_cost: 0.000000002
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -2421,24 +2504,6 @@ spec:
       output_cost_per_token: 0.00002
       cache_read_input_token_cost: 0.0000002
       supports_reasoning: true
----
-apiVersion: litellm.home-operations.com/v1alpha1
-kind: LiteLLMModel
-metadata:
-  name: openrouter-microsoft-phi-4
-spec:
-  modelName: openrouter/microsoft/phi-4
-  proxyRef: litellm
-  params:
-    model: openrouter/microsoft/phi-4
-    apiKey: os.environ/OPENROUTER_API_KEY
-  info:
-    mode: chat
-    maxInputTokens: 16384
-    maxOutputTokens: 14745
-    extra:
-      input_cost_per_token: 0.00000007
-      output_cost_per_token: 0.00000014
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
@@ -2520,9 +2585,9 @@ spec:
     supportsFunctionCalling: true
     supportsVision: true
     extra:
-      input_cost_per_token: 0.000000075
-      output_cost_per_token: 0.0000003
-      cache_read_input_token_cost: 0.0000000075
+      input_cost_per_token: 0.00000015
+      output_cost_per_token: 0.0000006
+      cache_read_input_token_cost: 0.000000015
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -2537,7 +2602,7 @@ spec:
     apiKey: os.environ/OPENROUTER_API_KEY
   info:
     mode: chat
-    maxInputTokens: 1000000
+    maxInputTokens: 1048576
     maxOutputTokens: 524288
     supportsFunctionCalling: true
     supportsVision: true
@@ -2546,26 +2611,6 @@ spec:
       output_cost_per_token: 0.0000031
       cache_read_input_token_cost: 0.00000005
       supports_reasoning: true
----
-apiVersion: litellm.home-operations.com/v1alpha1
-kind: LiteLLMModel
-metadata:
-  name: openrouter-mistralai-codestral-2508
-spec:
-  modelName: openrouter/mistralai/codestral-2508
-  proxyRef: litellm
-  params:
-    model: openrouter/mistralai/codestral-2508
-    apiKey: os.environ/OPENROUTER_API_KEY
-  info:
-    mode: chat
-    maxInputTokens: 256000
-    maxOutputTokens: 204800
-    supportsFunctionCalling: true
-    extra:
-      input_cost_per_token: 0.0000003
-      output_cost_per_token: 0.0000009
-      cache_read_input_token_cost: 0.00000003
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
@@ -2633,6 +2678,50 @@ spec:
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
 metadata:
+  name: openrouter-mistralai-mistral-5-flash
+spec:
+  modelName: openrouter/mistralai/mistral-5-flash
+  proxyRef: litellm
+  params:
+    model: openrouter/mistralai/mistral-5-flash
+    apiKey: os.environ/OPENROUTER_API_KEY
+  info:
+    mode: chat
+    maxInputTokens: 1048576
+    maxOutputTokens: 262144
+    supportsFunctionCalling: true
+    supportsVision: true
+    extra:
+      input_cost_per_token: 0.000000168
+      output_cost_per_token: 0.00000048
+      cache_read_input_token_cost: 0.00000002
+      supports_reasoning: true
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: openrouter-mistralai-mistral-5-nano
+spec:
+  modelName: openrouter/mistralai/mistral-5-nano
+  proxyRef: litellm
+  params:
+    model: openrouter/mistralai/mistral-5-nano
+    apiKey: os.environ/OPENROUTER_API_KEY
+  info:
+    mode: chat
+    maxInputTokens: 1048576
+    maxOutputTokens: 262144
+    supportsFunctionCalling: true
+    supportsVision: true
+    extra:
+      input_cost_per_token: 0.000000084
+      output_cost_per_token: 0.00000024
+      cache_read_input_token_cost: 0.00000001
+      supports_reasoning: true
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
   name: openrouter-mistralai-mistral-large-2512
 spec:
   modelName: openrouter/mistralai/mistral-large-2512
@@ -2692,6 +2781,7 @@ spec:
     extra:
       input_cost_per_token: 0.0000015
       output_cost_per_token: 0.0000075
+      cache_read_input_token_cost: 0.00000015
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -2712,6 +2802,26 @@ spec:
     extra:
       input_cost_per_token: 0.000000029
       output_cost_per_token: 0.00000003
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: openrouter-mistralai-mistral-nemo-tee
+spec:
+  modelName: "openrouter/mistralai/mistral-nemo:tee"
+  proxyRef: litellm
+  params:
+    model: "openrouter/mistralai/mistral-nemo:tee"
+    apiKey: os.environ/OPENROUTER_API_KEY
+  info:
+    mode: chat
+    maxInputTokens: 131072
+    maxOutputTokens: 65536
+    supportsFunctionCalling: true
+    extra:
+      input_cost_per_token: 0.00000003
+      output_cost_per_token: 0.00000003
+      cache_read_input_token_cost: 0.000000015
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
@@ -2849,9 +2959,9 @@ spec:
     supportsFunctionCalling: true
     supportsVision: true
     extra:
-      input_cost_per_token: 0.0000005
-      output_cost_per_token: 0.0000025
-      cache_read_input_token_cost: 0.00000015
+      input_cost_per_token: 0.0000006
+      output_cost_per_token: 0.000003
+      cache_read_input_token_cost: 0.0000001
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -2915,9 +3025,9 @@ spec:
     supportsFunctionCalling: true
     supportsVision: true
     extra:
-      input_cost_per_token: 0.0000015
-      output_cost_per_token: 0.0000075
-      cache_read_input_token_cost: 0.00000015
+      input_cost_per_token: 0.000000192
+      output_cost_per_token: 0.0000159
+      cache_read_input_token_cost: 0.000000182
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -2933,13 +3043,57 @@ spec:
   info:
     mode: chat
     maxInputTokens: 1048576
-    maxOutputTokens: 693000
+    maxOutputTokens: 943718
     supportsFunctionCalling: true
     supportsVision: true
     extra:
-      input_cost_per_token: 0.000000253
-      output_cost_per_token: 0.0000081
-      cache_read_input_token_cost: 0.00000018
+      input_cost_per_token: 0.0000003
+      output_cost_per_token: 0.000008
+      cache_read_input_token_cost: 0.00000015
+      supports_reasoning: true
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: openrouter-moonshotai-kimi-k3.1-pro-tee
+spec:
+  modelName: "openrouter/moonshotai/kimi-k3.1-pro:tee"
+  proxyRef: litellm
+  params:
+    model: "openrouter/moonshotai/kimi-k3.1-pro:tee"
+    apiKey: os.environ/OPENROUTER_API_KEY
+  info:
+    mode: chat
+    maxInputTokens: 1048576
+    maxOutputTokens: 65535
+    supportsFunctionCalling: true
+    supportsVision: true
+    extra:
+      input_cost_per_token: 0.0000027
+      output_cost_per_token: 0.0000135
+      cache_read_input_token_cost: 0.00000027
+      supports_reasoning: true
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: openrouter-moonshotai-kimi-k3.2-flash
+spec:
+  modelName: openrouter/moonshotai/kimi-k3.2-flash
+  proxyRef: litellm
+  params:
+    model: openrouter/moonshotai/kimi-k3.2-flash
+    apiKey: os.environ/OPENROUTER_API_KEY
+  info:
+    mode: chat
+    maxInputTokens: 1048576
+    maxOutputTokens: 943718
+    supportsFunctionCalling: true
+    supportsVision: true
+    extra:
+      input_cost_per_token: 0.0000003
+      output_cost_per_token: 0.0000012
+      cache_read_input_token_cost: 0.000000006
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -3002,41 +3156,22 @@ spec:
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
 metadata:
-  name: openrouter-nousresearch-hermes-4-405b
+  name: openrouter-nex-agi-nex-ic
 spec:
-  modelName: openrouter/nousresearch/hermes-4-405b
+  modelName: openrouter/nex-agi/nex-ic
   proxyRef: litellm
   params:
-    model: openrouter/nousresearch/hermes-4-405b
-    apiKey: os.environ/OPENROUTER_API_KEY
-  info:
-    mode: chat
-    maxInputTokens: 131072
-    maxOutputTokens: 117964
-    extra:
-      input_cost_per_token: 0.000001
-      output_cost_per_token: 0.000003
-      cache_read_input_token_cost: 0.0000002
-      supports_reasoning: true
----
-apiVersion: litellm.home-operations.com/v1alpha1
-kind: LiteLLMModel
-metadata:
-  name: openrouter-nvidia-nemotron-3-nano-30b-a3b
-spec:
-  modelName: openrouter/nvidia/nemotron-3-nano-30b-a3b
-  proxyRef: litellm
-  params:
-    model: openrouter/nvidia/nemotron-3-nano-30b-a3b
+    model: openrouter/nex-agi/nex-ic
     apiKey: os.environ/OPENROUTER_API_KEY
   info:
     mode: chat
     maxInputTokens: 262144
     maxOutputTokens: 235929
     supportsFunctionCalling: true
+    supportsVision: true
     extra:
-      input_cost_per_token: 0.00000006
-      output_cost_per_token: 0.00000024
+      input_cost_per_token: 0.0000006
+      output_cost_per_token: 0.0000024
       cache_read_input_token_cost: 0.000000012
       supports_reasoning: true
 ---
@@ -3093,8 +3228,8 @@ spec:
     apiKey: os.environ/OPENROUTER_API_KEY
   info:
     mode: chat
-    maxInputTokens: 1048576
-    maxOutputTokens: 943718
+    maxInputTokens: 262144
+    maxOutputTokens: 235929
     supportsFunctionCalling: true
     extra:
       input_cost_per_token: 0.00000005
@@ -4144,6 +4279,27 @@ spec:
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
 metadata:
+  name: openrouter-openai-gpt-6.2-cyber
+spec:
+  modelName: openrouter/openai/gpt-6.2-cyber
+  proxyRef: litellm
+  params:
+    model: openrouter/openai/gpt-6.2-cyber
+    apiKey: os.environ/OPENROUTER_API_KEY
+  info:
+    mode: chat
+    maxInputTokens: 1050000
+    maxOutputTokens: 128000
+    extra:
+      input_cost_per_token: 0.00004
+      output_cost_per_token: 0.0002
+      cache_read_input_token_cost: 0.000002
+      cache_creation_input_token_cost: 0.00005
+      supports_reasoning: true
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
   name: openrouter-openai-gpt-6.2-sol
 spec:
   modelName: openrouter/openai/gpt-6.2-sol
@@ -4254,6 +4410,27 @@ spec:
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
 metadata:
+  name: openrouter-openai-gpt-oss-120b-tee
+spec:
+  modelName: "openrouter/openai/gpt-oss-120b:tee"
+  proxyRef: litellm
+  params:
+    model: "openrouter/openai/gpt-oss-120b:tee"
+    apiKey: os.environ/OPENROUTER_API_KEY
+  info:
+    mode: chat
+    maxInputTokens: 131072
+    maxOutputTokens: 65536
+    supportsFunctionCalling: true
+    extra:
+      input_cost_per_token: 0.00000012
+      output_cost_per_token: 0.0000005
+      cache_read_input_token_cost: 0.000000042
+      supports_reasoning: true
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
   name: openrouter-openai-gpt-oss-20b
 spec:
   modelName: openrouter/openai/gpt-oss-20b
@@ -4285,12 +4462,11 @@ spec:
   info:
     mode: chat
     maxInputTokens: 131072
-    maxOutputTokens: 65536
+    maxOutputTokens: 117964
     supportsFunctionCalling: true
     extra:
-      input_cost_per_token: 0.00000017
-      output_cost_per_token: 0.00000036
-      cache_read_input_token_cost: 0.00000009
+      input_cost_per_token: 0.00000007
+      output_cost_per_token: 0.0000002
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -4451,6 +4627,27 @@ spec:
     extra:
       input_cost_per_token: 0.000002
       output_cost_per_token: 0.000008
+      supports_reasoning: true
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: openrouter-prime-intellect-intellect-4
+spec:
+  modelName: openrouter/prime-intellect/intellect-4
+  proxyRef: litellm
+  params:
+    model: openrouter/prime-intellect/intellect-4
+    apiKey: os.environ/OPENROUTER_API_KEY
+  info:
+    mode: chat
+    maxInputTokens: 1048576
+    maxOutputTokens: 131072
+    supportsFunctionCalling: true
+    extra:
+      input_cost_per_token: 0.0000001
+      output_cost_per_token: 0.0000004
+      cache_read_input_token_cost: 0.00000001
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -4647,12 +4844,32 @@ spec:
   info:
     mode: chat
     maxInputTokens: 262144
-    maxOutputTokens: 235929
+    maxOutputTokens: 65536
     supportsFunctionCalling: true
     extra:
       input_cost_per_token: 0.0000001
-      output_cost_per_token: 0.0000003
-      cache_read_input_token_cost: 0.0000001
+      output_cost_per_token: 0.00000032
+      cache_read_input_token_cost: 0.00000005
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: openrouter-qwen-qwen3-30b-a3b-instruct-2507-tee
+spec:
+  modelName: "openrouter/qwen/qwen3-30b-a3b-instruct-2507:tee"
+  proxyRef: litellm
+  params:
+    model: "openrouter/qwen/qwen3-30b-a3b-instruct-2507:tee"
+    apiKey: os.environ/OPENROUTER_API_KEY
+  info:
+    mode: chat
+    maxInputTokens: 262144
+    maxOutputTokens: 65536
+    supportsFunctionCalling: true
+    extra:
+      input_cost_per_token: 0.0000001
+      output_cost_per_token: 0.00000032
+      cache_read_input_token_cost: 0.00000005
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
@@ -4757,6 +4974,26 @@ spec:
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
 metadata:
+  name: openrouter-qwen-qwen3-coder-next-tee
+spec:
+  modelName: "openrouter/qwen/qwen3-coder-next:tee"
+  proxyRef: litellm
+  params:
+    model: "openrouter/qwen/qwen3-coder-next:tee"
+    apiKey: os.environ/OPENROUTER_API_KEY
+  info:
+    mode: chat
+    maxInputTokens: 262144
+    maxOutputTokens: 65536
+    supportsFunctionCalling: true
+    extra:
+      input_cost_per_token: 0.00000011
+      output_cost_per_token: 0.0000008
+      cache_read_input_token_cost: 0.0000000495
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
   name: openrouter-qwen-qwen3-next-80b-a3b-instruct
 spec:
   modelName: openrouter/qwen/qwen3-next-80b-a3b-instruct
@@ -4786,13 +5023,13 @@ spec:
   info:
     mode: chat
     maxInputTokens: 262144
-    maxOutputTokens: 16384
+    maxOutputTokens: 235929
     supportsFunctionCalling: true
     supportsVision: true
     extra:
-      input_cost_per_token: 0.0000002
-      output_cost_per_token: 0.00000088
-      cache_read_input_token_cost: 0.00000011
+      input_cost_per_token: 0.00000021
+      output_cost_per_token: 0.0000019
+      cache_read_input_token_cost: 0.0000001
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
@@ -4813,6 +5050,27 @@ spec:
     extra:
       input_cost_per_token: 0.00000015
       output_cost_per_token: 0.0000006
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: openrouter-qwen-qwen3-vl-30b-a3b-instruct-tee
+spec:
+  modelName: "openrouter/qwen/qwen3-vl-30b-a3b-instruct:tee"
+  proxyRef: litellm
+  params:
+    model: "openrouter/qwen/qwen3-vl-30b-a3b-instruct:tee"
+    apiKey: os.environ/OPENROUTER_API_KEY
+  info:
+    mode: chat
+    maxInputTokens: 262144
+    maxOutputTokens: 16384
+    supportsFunctionCalling: true
+    supportsVision: true
+    extra:
+      input_cost_per_token: 0.00000017
+      output_cost_per_token: 0.00000065
+      cache_read_input_token_cost: 0.000000085
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
@@ -4869,12 +5127,12 @@ spec:
   info:
     mode: chat
     maxInputTokens: 262144
-    maxOutputTokens: 81920
+    maxOutputTokens: 65536
     supportsFunctionCalling: true
     supportsVision: true
     extra:
-      input_cost_per_token: 0.00000026
-      output_cost_per_token: 0.0000026
+      input_cost_per_token: 0.000000195
+      output_cost_per_token: 0.00000156
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -4894,9 +5152,9 @@ spec:
     supportsFunctionCalling: true
     supportsVision: true
     extra:
-      input_cost_per_token: 0.00000018
-      output_cost_per_token: 0.0000015
-      cache_read_input_token_cost: 0.000000045
+      input_cost_per_token: 0.000000225
+      output_cost_per_token: 0.00000188
+      cache_read_input_token_cost: 0.00000005625
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -4934,13 +5192,13 @@ spec:
   info:
     mode: chat
     maxInputTokens: 262144
-    maxOutputTokens: 64000
+    maxOutputTokens: 235929
     supportsFunctionCalling: true
     supportsVision: true
     extra:
-      input_cost_per_token: 0.0000006
+      input_cost_per_token: 0.0000005
       output_cost_per_token: 0.0000036
-      cache_read_input_token_cost: 0.00000012
+      cache_read_input_token_cost: 0.0000003
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -5026,6 +5284,7 @@ spec:
     extra:
       input_cost_per_token: 0.0000003
       output_cost_per_token: 0.0000018
+      cache_read_input_token_cost: 0.00000003
       cache_creation_input_token_cost: 0.000000375
       supports_reasoning: true
 ---
@@ -5042,13 +5301,12 @@ spec:
   info:
     mode: chat
     maxInputTokens: 262144
-    maxOutputTokens: 65536
+    maxOutputTokens: 81920
     supportsFunctionCalling: true
     supportsVision: true
     extra:
-      input_cost_per_token: 0.000000249
-      output_cost_per_token: 0.00000243
-      cache_read_input_token_cost: 0.00000009462
+      input_cost_per_token: 0.00000032
+      output_cost_per_token: 0.0000032
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -5068,9 +5326,9 @@ spec:
     supportsFunctionCalling: true
     supportsVision: true
     extra:
-      input_cost_per_token: 0.000000249
-      output_cost_per_token: 0.00000243
-      cache_read_input_token_cost: 0.00000009462
+      input_cost_per_token: 0.00000031
+      output_cost_per_token: 0.00000304
+      cache_read_input_token_cost: 0.0000001178
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -5114,6 +5372,7 @@ spec:
     extra:
       input_cost_per_token: 0.0000001875
       output_cost_per_token: 0.000001125
+      cache_read_input_token_cost: 0.00000001875
       cache_creation_input_token_cost: 0.000000234375
       supports_reasoning: true
 ---
@@ -5136,6 +5395,7 @@ spec:
     extra:
       input_cost_per_token: 0.000000325
       output_cost_per_token: 0.00000195
+      cache_read_input_token_cost: 0.0000000325
       cache_creation_input_token_cost: 0.00000040625
       supports_reasoning: true
 ---
@@ -5152,7 +5412,7 @@ spec:
   info:
     mode: chat
     maxInputTokens: 1000000
-    maxOutputTokens: 65536
+    maxOutputTokens: 131072
     supportsFunctionCalling: true
     supportsVision: true
     extra:
@@ -5201,10 +5461,10 @@ spec:
     supportsFunctionCalling: true
     supportsVision: true
     extra:
-      input_cost_per_token: 0.0000002208
-      output_cost_per_token: 0.0000008808
-      cache_read_input_token_cost: 0.0000000448
-      cache_creation_input_token_cost: 0.0000002752
+      input_cost_per_token: 0.00000032
+      output_cost_per_token: 0.00000128
+      cache_read_input_token_cost: 0.000000064
+      cache_creation_input_token_cost: 0.0000004
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -5241,13 +5501,13 @@ spec:
   info:
     mode: chat
     maxInputTokens: 1024000
-    maxOutputTokens: 65536
+    maxOutputTokens: 235929
     supportsFunctionCalling: true
     supportsVision: true
     extra:
-      input_cost_per_token: 0.00000004
-      output_cost_per_token: 0.00000135
-      cache_read_input_token_cost: 0.000000018
+      input_cost_per_token: 0.00000006
+      output_cost_per_token: 0.00000196
+      cache_read_input_token_cost: 0.000000059
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -5263,11 +5523,11 @@ spec:
   info:
     mode: chat
     maxInputTokens: 262144
-    maxOutputTokens: 65536
+    maxOutputTokens: 235929
     supportsFunctionCalling: true
     supportsVision: true
     extra:
-      input_cost_per_token: 0.00000006
+      input_cost_per_token: 0.00000004
       output_cost_per_token: 0.00000125
       cache_read_input_token_cost: 0.00000001632
       supports_reasoning: true
@@ -5379,9 +5639,8 @@ spec:
     supportsFunctionCalling: true
     supportsVision: true
     extra:
-      input_cost_per_token: 0.000000024
-      output_cost_per_token: 0.000000144
-      cache_read_input_token_cost: 0.0000000012
+      input_cost_per_token: 0.00000002
+      output_cost_per_token: 0.00000015
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -5397,7 +5656,7 @@ spec:
   info:
     mode: chat
     maxInputTokens: 1048576
-    maxOutputTokens: 65536
+    maxOutputTokens: 235929
     supportsFunctionCalling: true
     supportsVision: true
     extra:
@@ -5446,9 +5705,9 @@ spec:
     supportsFunctionCalling: true
     supportsVision: true
     extra:
-      input_cost_per_token: 0.00000015
-      output_cost_per_token: 0.000001875
-      cache_read_input_token_cost: 0.0000000375
+      input_cost_per_token: 0.0000002
+      output_cost_per_token: 0.0000025
+      cache_read_input_token_cost: 0.00000005
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -5467,7 +5726,7 @@ spec:
     maxOutputTokens: 943718
     supportsFunctionCalling: true
     extra:
-      input_cost_per_token: 0.0000003
+      input_cost_per_token: 0.00000026
       output_cost_per_token: 0.000001
       cache_read_input_token_cost: 0.00000004
       supports_reasoning: true
@@ -5567,6 +5826,25 @@ spec:
       output_cost_per_token: 0.0000006
       cache_read_input_token_cost: 0.00000002
       supports_reasoning: true
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: openrouter-river-river-1-base
+spec:
+  modelName: openrouter/river/river-1-base
+  proxyRef: litellm
+  params:
+    model: openrouter/river/river-1-base
+    apiKey: os.environ/OPENROUTER_API_KEY
+  info:
+    mode: chat
+    maxInputTokens: 1048576
+    maxOutputTokens: 131072
+    extra:
+      input_cost_per_token: 0.0000005
+      output_cost_per_token: 0.0000025
+      cache_read_input_token_cost: 0.00000005
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
@@ -5709,13 +5987,35 @@ spec:
   info:
     mode: chat
     maxInputTokens: 1048576
-    maxOutputTokens: 64000
+    maxOutputTokens: 943718
     supportsFunctionCalling: true
     supportsVision: true
     extra:
       input_cost_per_token: 0.000001
       output_cost_per_token: 0.0000027
       cache_read_input_token_cost: 0.0000001
+      supports_reasoning: true
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: openrouter-subquadratic-subq-savant-1.5
+spec:
+  modelName: openrouter/subquadratic/subq-savant-1.5
+  proxyRef: litellm
+  params:
+    model: openrouter/subquadratic/subq-savant-1.5
+    apiKey: os.environ/OPENROUTER_API_KEY
+  info:
+    mode: chat
+    maxInputTokens: 4194304
+    maxOutputTokens: 32768
+    supportsFunctionCalling: true
+    supportsVision: true
+    extra:
+      input_cost_per_token: 0.00000005
+      output_cost_per_token: 0.00000025
+      cache_read_input_token_cost: 0.000000005
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -5807,13 +6107,57 @@ spec:
   info:
     mode: chat
     maxInputTokens: 1048576
+    maxOutputTokens: 943718
+    supportsFunctionCalling: true
+    supportsVision: true
+    extra:
+      input_cost_per_token: 0.00000005
+      output_cost_per_token: 0.0000002
+      cache_read_input_token_cost: 0.000000003
+      supports_reasoning: true
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: openrouter-tencent-hy4.1-flash
+spec:
+  modelName: openrouter/tencent/hy4.1-flash
+  proxyRef: litellm
+  params:
+    model: openrouter/tencent/hy4.1-flash
+    apiKey: os.environ/OPENROUTER_API_KEY
+  info:
+    mode: chat
+    maxInputTokens: 1048576
     maxOutputTokens: 65536
     supportsFunctionCalling: true
     supportsVision: true
     extra:
-      input_cost_per_token: 0.00000007
-      output_cost_per_token: 0.000000281
-      cache_read_input_token_cost: 0.000000003
+      input_cost_per_token: 0.000000035
+      output_cost_per_token: 0.0000001405
+      cache_read_input_token_cost: 0.0000000015
+      supports_reasoning: true
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: openrouter-tencent-hy4.1-flash-tee
+spec:
+  modelName: "openrouter/tencent/hy4.1-flash:tee"
+  proxyRef: litellm
+  params:
+    model: "openrouter/tencent/hy4.1-flash:tee"
+    apiKey: os.environ/OPENROUTER_API_KEY
+  info:
+    mode: chat
+    maxInputTokens: 1048576
+    maxOutputTokens: 65536
+    supportsFunctionCalling: true
+    supportsVision: true
+    extra:
+      input_cost_per_token: 0.0000006
+      output_cost_per_token: 0.0000024
+      cache_read_input_token_cost: 0.00000006
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -5911,9 +6255,9 @@ spec:
     supportsFunctionCalling: true
     supportsVision: true
     extra:
-      input_cost_per_token: 0.00000006
-      output_cost_per_token: 0.00000024
-      cache_read_input_token_cost: 0.000000012
+      input_cost_per_token: 0.00000002475
+      output_cost_per_token: 0.000000099
+      cache_read_input_token_cost: 0.00000001176
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -5933,9 +6277,9 @@ spec:
     supportsFunctionCalling: true
     supportsVision: true
     extra:
-      input_cost_per_token: 0.0000000241
-      output_cost_per_token: 0.0000000965
-      cache_read_input_token_cost: 0.0000000113993
+      input_cost_per_token: 0.00000006
+      output_cost_per_token: 0.00000024
+      cache_read_input_token_cost: 0.00000002838
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -5951,35 +6295,34 @@ spec:
   info:
     mode: chat
     maxInputTokens: 1048576
-    maxOutputTokens: 943718
+    maxOutputTokens: 40960
+    supportsFunctionCalling: true
+    supportsVision: true
+    extra:
+      input_cost_per_token: 0.00000019
+      output_cost_per_token: 0.0000015
+      supports_reasoning: true
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: openrouter-thinkingmachines-inkling-2-small-tee
+spec:
+  modelName: "openrouter/thinkingmachines/inkling-2-small:tee"
+  proxyRef: litellm
+  params:
+    model: "openrouter/thinkingmachines/inkling-2-small:tee"
+    apiKey: os.environ/OPENROUTER_API_KEY
+  info:
+    mode: chat
+    maxInputTokens: 524288
+    maxOutputTokens: 471859
     supportsFunctionCalling: true
     supportsVision: true
     extra:
       input_cost_per_token: 0.0000003
       output_cost_per_token: 0.000001
       cache_read_input_token_cost: 0.00000003
-      supports_reasoning: true
----
-apiVersion: litellm.home-operations.com/v1alpha1
-kind: LiteLLMModel
-metadata:
-  name: openrouter-thinkingmachines-inkling-small
-spec:
-  modelName: openrouter/thinkingmachines/inkling-small
-  proxyRef: litellm
-  params:
-    model: openrouter/thinkingmachines/inkling-small
-    apiKey: os.environ/OPENROUTER_API_KEY
-  info:
-    mode: chat
-    maxInputTokens: 524288
-    maxOutputTokens: 262144
-    supportsFunctionCalling: true
-    supportsVision: true
-    extra:
-      input_cost_per_token: 0.00000045
-      output_cost_per_token: 0.0000012
-      cache_read_input_token_cost: 0.0000001
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -6018,9 +6361,29 @@ spec:
     maxOutputTokens: 131072
     supportsFunctionCalling: true
     extra:
-      input_cost_per_token: 0.00000001
-      output_cost_per_token: 0.00000004
-      cache_read_input_token_cost: 0.000000001
+      input_cost_per_token: 0.00000003
+      output_cost_per_token: 0.00000012
+      cache_read_input_token_cost: 0.000000003
+      supports_reasoning: true
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: openrouter-upstage-solar-mini4
+spec:
+  modelName: openrouter/upstage/solar-mini4
+  proxyRef: litellm
+  params:
+    model: openrouter/upstage/solar-mini4
+    apiKey: os.environ/OPENROUTER_API_KEY
+  info:
+    mode: chat
+    maxInputTokens: 524288
+    maxOutputTokens: 131072
+    extra:
+      input_cost_per_token: 0.00000005
+      output_cost_per_token: 0.0000002
+      cache_read_input_token_cost: 0.000000005
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -6305,27 +6668,6 @@ spec:
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
 metadata:
-  name: openrouter-z-ai-glm-4.5
-spec:
-  modelName: openrouter/z-ai/glm-4.5
-  proxyRef: litellm
-  params:
-    model: openrouter/z-ai/glm-4.5
-    apiKey: os.environ/OPENROUTER_API_KEY
-  info:
-    mode: chat
-    maxInputTokens: 131072
-    maxOutputTokens: 98304
-    supportsFunctionCalling: true
-    extra:
-      input_cost_per_token: 0.0000006
-      output_cost_per_token: 0.0000022
-      cache_read_input_token_cost: 0.00000011
-      supports_reasoning: true
----
-apiVersion: litellm.home-operations.com/v1alpha1
-kind: LiteLLMModel
-metadata:
   name: openrouter-z-ai-glm-4.5-air
 spec:
   modelName: openrouter/z-ai/glm-4.5-air
@@ -6342,28 +6684,6 @@ spec:
       input_cost_per_token: 0.0000002
       output_cost_per_token: 0.0000011
       cache_read_input_token_cost: 0.00000003
-      supports_reasoning: true
----
-apiVersion: litellm.home-operations.com/v1alpha1
-kind: LiteLLMModel
-metadata:
-  name: openrouter-z-ai-glm-4.5v
-spec:
-  modelName: openrouter/z-ai/glm-4.5v
-  proxyRef: litellm
-  params:
-    model: openrouter/z-ai/glm-4.5v
-    apiKey: os.environ/OPENROUTER_API_KEY
-  info:
-    mode: chat
-    maxInputTokens: 65536
-    maxOutputTokens: 16384
-    supportsFunctionCalling: true
-    supportsVision: true
-    extra:
-      input_cost_per_token: 0.0000006
-      output_cost_per_token: 0.0000018
-      cache_read_input_token_cost: 0.00000011
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -6425,9 +6745,9 @@ spec:
     maxOutputTokens: 131072
     supportsFunctionCalling: true
     extra:
-      input_cost_per_token: 0.0000006
-      output_cost_per_token: 0.0000022
-      cache_read_input_token_cost: 0.00000011
+      input_cost_per_token: 0.0000004
+      output_cost_per_token: 0.00000175
+      cache_read_input_token_cost: 0.00000008
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -6463,33 +6783,12 @@ spec:
   info:
     mode: chat
     maxInputTokens: 204800
-    maxOutputTokens: 131072
+    maxOutputTokens: 128000
     supportsFunctionCalling: true
     extra:
-      input_cost_per_token: 0.000001
-      output_cost_per_token: 0.0000032
-      cache_read_input_token_cost: 0.0000002
-      supports_reasoning: true
----
-apiVersion: litellm.home-operations.com/v1alpha1
-kind: LiteLLMModel
-metadata:
-  name: openrouter-z-ai-glm-5-turbo
-spec:
-  modelName: openrouter/z-ai/glm-5-turbo
-  proxyRef: litellm
-  params:
-    model: openrouter/z-ai/glm-5-turbo
-    apiKey: os.environ/OPENROUTER_API_KEY
-  info:
-    mode: chat
-    maxInputTokens: 202752
-    maxOutputTokens: 131072
-    supportsFunctionCalling: true
-    extra:
-      input_cost_per_token: 0.0000012
-      output_cost_per_token: 0.000004
-      cache_read_input_token_cost: 0.00000024
+      input_cost_per_token: 0.0000006
+      output_cost_per_token: 0.00000192
+      cache_read_input_token_cost: 0.00000012
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -6508,9 +6807,9 @@ spec:
     maxOutputTokens: 131072
     supportsFunctionCalling: true
     extra:
-      input_cost_per_token: 0.0000009394
-      output_cost_per_token: 0.0000029524
-      cache_read_input_token_cost: 0.00000017446
+      input_cost_per_token: 0.00000119
+      output_cost_per_token: 0.00000374
+      cache_read_input_token_cost: 0.0000006
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -6529,9 +6828,9 @@ spec:
     maxOutputTokens: 65535
     supportsFunctionCalling: true
     extra:
-      input_cost_per_token: 0.00000094
-      output_cost_per_token: 0.00000295
-      cache_read_input_token_cost: 0.00000017014
+      input_cost_per_token: 0.00000195
+      output_cost_per_token: 0.0000062
+      cache_read_input_token_cost: 0.000000312
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -6550,9 +6849,9 @@ spec:
     maxOutputTokens: 943718
     supportsFunctionCalling: true
     extra:
-      input_cost_per_token: 0.00000062
-      output_cost_per_token: 0.00000242
-      cache_read_input_token_cost: 0.00000014
+      input_cost_per_token: 0.000000065
+      output_cost_per_token: 0.0000052
+      cache_read_input_token_cost: 0.000000055
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -6571,9 +6870,9 @@ spec:
     maxOutputTokens: 943718
     supportsFunctionCalling: true
     extra:
-      input_cost_per_token: 0.0000000697
-      output_cost_per_token: 0.0000014
-      cache_read_input_token_cost: 0.0000000689
+      input_cost_per_token: 0.0000000774
+      output_cost_per_token: 0.000001554
+      cache_read_input_token_cost: 0.0000000765
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -6589,13 +6888,13 @@ spec:
   info:
     mode: chat
     maxInputTokens: 1048576
-    maxOutputTokens: 131072
+    maxOutputTokens: 943718
     supportsFunctionCalling: true
     supportsVision: true
     extra:
-      input_cost_per_token: 0.000000074
-      output_cost_per_token: 0.00000024
-      cache_read_input_token_cost: 0.00000002
+      input_cost_per_token: 0.000000075
+      output_cost_per_token: 0.00000025
+      cache_read_input_token_cost: 0.000000015
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
@@ -6688,6 +6987,27 @@ spec:
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
 metadata:
+  name: openrouter-z-ai-glm-5.3-tee
+spec:
+  modelName: "openrouter/z-ai/glm-5.3:tee"
+  proxyRef: litellm
+  params:
+    model: "openrouter/z-ai/glm-5.3:tee"
+    apiKey: os.environ/OPENROUTER_API_KEY
+  info:
+    mode: chat
+    maxInputTokens: 1048576
+    maxOutputTokens: 943718
+    supportsFunctionCalling: true
+    extra:
+      input_cost_per_token: 0.0000018
+      output_cost_per_token: 0.00000575
+      cache_read_input_token_cost: 0.00000045
+      supports_reasoning: true
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
   name: openrouter-z-ai-glm-5.4
 spec:
   modelName: openrouter/z-ai/glm-5.4
@@ -6705,6 +7025,28 @@ spec:
       input_cost_per_token: 0.0000014
       output_cost_per_token: 0.0000044
       cache_read_input_token_cost: 0.00000026
+      supports_reasoning: true
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: openrouter-z-ai-glm-5.4-tee
+spec:
+  modelName: "openrouter/z-ai/glm-5.4:tee"
+  proxyRef: litellm
+  params:
+    model: "openrouter/z-ai/glm-5.4:tee"
+    apiKey: os.environ/OPENROUTER_API_KEY
+  info:
+    mode: chat
+    maxInputTokens: 262144
+    maxOutputTokens: 131072
+    supportsFunctionCalling: true
+    supportsVision: true
+    extra:
+      input_cost_per_token: 0.0000014
+      output_cost_per_token: 0.0000044
+      cache_read_input_token_cost: 0.00000025998
       supports_reasoning: true
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
